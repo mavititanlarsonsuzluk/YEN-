@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cari Borç Tedarikçi Sistemi</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-weight: 800;
+            letter-spacing: -1px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header p {
+            font-size: 1.3em;
+            opacity: 0.95;
+            font-weight: 300;
+            position: relative;
+            z-index: 2;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 18px 35px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            backdrop-filter: blur(10px);
+        }
+
+        .back-button:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.6);
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .add-customer-section {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .main-actions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .general-total-card {
+            background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(155, 89, 182, 0.4);
+            min-width: 250px;
+            transition: all 0.3s ease;
+        }
+
+        .general-total-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(155, 89, 182, 0.6);
+        }
+
+        .general-total-card h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .general-total-card .total-amount {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .general-total-card p {
+            font-size: 14px;
+            opacity: 0.9;
+            margin: 0;
+        }
+
+        .add-customer-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 25px 50px;
+            border-radius: 30px;
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.5px;
+        }
+
+        .add-customer-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s;
+        }
+
+        .add-customer-btn:hover::before {
+            left: 100%;
+        }
+
+        .add-customer-btn:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(102, 126, 234, 0.6);
+        }
+
+        .search-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: 1px solid rgba(255,255,255,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .search-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+        }
+
+        .search-inputs {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 18px 25px;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .search-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .search-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .clear-btn {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.3);
+        }
+
+        .clear-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(108, 117, 125, 0.4);
+        }
+
+        .customer-count {
+            text-align: center;
+            color: #6c757d;
+            font-size: 16px;
+            font-weight: 500;
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .customer-list {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .customer-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 30px;
+            border-bottom: 1px solid #f8f9fa;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .customer-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .customer-item:hover::before {
+            transform: scaleY(1);
+        }
+
+        .customer-item:last-child {
+            border-bottom: none;
+        }
+
+        .customer-item:hover {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            transform: translateX(10px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .customer-info {
+            flex: 1;
+        }
+
+        .customer-name {
+            font-size: 1.6em;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .customer-date {
+            color: #6c757d;
+            font-size: 0.95em;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .customer-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .action-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 100px;
+            justify-content: center;
+        }
+
+        .edit-btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .edit-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .delete-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.4);
+        }
+
+        .empty-list {
+            text-align: center;
+            padding: 60px 30px;
+            color: #6c757d;
+        }
+
+        .empty-list h3 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .empty-list p {
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .add-cari-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .add-cari-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Modal Stilleri */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 99999;
+            backdrop-filter: blur(10px);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px) scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 24px 24px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+
+        .modal-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 700;
+            position: relative;
+            z-index: 2;
+        }
+
+        .close-modal {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            padding: 8px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 2;
+            backdrop-filter: blur(10px);
+        }
+
+        .close-modal:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg) scale(1.1);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 15px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 18px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+
+        .btn-cancel, .btn-save {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 15px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .btn-cancel {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+
+        .btn-cancel:hover {
+            background: #dee2e6;
+            transform: translateY(-2px);
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Responsive Tasarım */
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 20px;
+            }
+            
+            .header {
+                padding: 30px 20px;
+            }
+            
+            .header h1 {
+                font-size: 2.2em;
+            }
+            
+            .content {
+                padding: 25px;
+            }
+            
+            .search-inputs {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .search-buttons {
+                justify-content: center;
+            }
+            
+            .customer-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+        }
+
+        .customer-actions {
+                width: 100%;
+                justify-content: space-between;
+        }
+
+        .action-btn {
+                min-width: auto;
+                flex: 1;
+            }
+            
+            .back-button {
+                top: 15px;
+                right: 15px;
+                padding: 15px 25px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .add-customer-btn {
+                padding: 20px 30px;
+                font-size: 16px;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-button" onclick="goBack()">🏠 Ana Menü</button>
+            <h1>💰 CARİ BORÇ TEDARİKÇİ SİSTEMİ</h1>
+            <p>Cari borç takibi yapın</p>
+        </div>
+
+        <div class="content">
+            <!-- Müşteri Ekleme Butonu ve Genel Toplam -->
+            <div class="add-customer-section">
+                <div class="main-actions">
+                    <button type="button" class="add-customer-btn" onclick="showAddCustomerModal()">
+                        💰 CARİ EKLE
+                    </button>
+                    <div class="general-total-card">
+                        <h3>🌐 CARİ BORÇ TOPLAM</h3>
+                        <div class="total-amount" id="generalTotalAmount">₺0,00</div>
+                        <p>SADECE Cari Borç Verilerinden Hesaplanır</p>
+                        <button onclick="debugGeneralTotal()" style="margin-top: 10px; padding: 8px 16px; background: #ff6b6b; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 12px;">🔍 Debug</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Arama ve Müşteri Sayısı -->
+            <div class="search-section">
+                <div class="search-inputs">
+                    <input type="text" id="searchCustomer" placeholder="Cari ara..." 
+                           class="search-input">
+                </div>
+                <div class="search-buttons">
+                    <button class="search-btn" onclick="searchCustomers()">🔍 Ara</button>
+                    <button class="clear-btn" onclick="clearSearch()">🗑️ Temizle</button>
+                </div>
+                <div id="customerCount" class="customer-count">
+                    Tüm cariler (0)
+                </div>
+            </div>
+
+            <!-- Müşteri Listesi -->
+            <div id="customerList" class="customer-list">
+                <!-- Müşteriler JavaScript ile yüklenecek -->
+            </div>
+        </div>
+            </div>
+
+    <!-- Müşteri Ekleme Modal -->
+    <div id="addCustomerModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">💰 Cari Ekle</h3>
+                <button class="close-modal" onclick="closeAddCustomerModal()">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="customerNameInput">Cari Adı:</label>
+                    <input type="text" id="customerNameInput" class="form-input" placeholder="Cari adını girin..." />
+                </div>
+            </div>
+            
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeAddCustomerModal()">İptal</button>
+                <button id="saveBtn" class="btn-save" onclick="saveCustomer()">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let rowCounter = 0;
+        let records = [];
+
+        // Sayfa yüklendiğinde PostgreSQL'den veri yükle
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('=== CARİ BORÇ TEDARİKÇİ SAYFASI YÜKLENDİ - PostgreSQL ENTEGRASYONU ===');
+            
+            try {
+                await loadCustomerList();
+                updateGeneralTotal(); // Genel toplamı hesapla
+                console.log('✅ PostgreSQL entegrasyonu tamamlandı');
+            } catch (error) {
+                console.error('❌ PostgreSQL entegrasyonu hatası:', error);
+            }
+        });
+
+        // Ana sayfaya geri dön
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+
+        // Müşteri ekleme modalını göster
+        function showAddCustomerModal() {
+            document.getElementById('addCustomerModal').style.display = 'flex';
+            document.getElementById('customerNameInput').focus();
+        }
+
+        // Müşteri ekleme modalını kapat
+        function closeAddCustomerModal() {
+            document.getElementById('addCustomerModal').style.display = 'none';
+            document.getElementById('customerNameInput').value = '';
+            
+            // Modal'ı ekleme moduna geri döndür
+            document.getElementById('modalTitle').textContent = '💰 Cari Ekle';
+            document.getElementById('saveBtn').textContent = 'Kaydet';
+            document.getElementById('saveBtn').onclick = saveCustomer;
+        }
+
+        // Müşteriyi kaydet - PostgreSQL API kullanarak
+        async function saveCustomer() {
+            const customerName = document.getElementById('customerNameInput').value.trim();
+
+            if (!customerName) {
+                alert('Lütfen cari adını girin!');
+                return;
+            }
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/cari-musteriler/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name: customerName
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                console.log('Cari müşteri PostgreSQL\'e eklendi:', result);
+
+                alert(`"${result.name}" cari adı PostgreSQL'e başarıyla eklendi!`);
+                closeAddCustomerModal();
+                await loadCustomerList(); // Listeyi yenile
+                
+            } catch (error) {
+                console.error('Cari müşteri kaydetme hatası:', error);
+                alert('Cari müşteri PostgreSQL\'e kaydedilirken hata oluştu: ' + error.message);
+            }
+        }
+
+        // Müşteri listesini PostgreSQL'den yükle
+        async function loadCustomerList() {
+            try {
+                console.log('PostgreSQL\'den cari müşteri listesi yükleniyor...');
+                
+                const response = await fetch('http://127.0.0.1:8000/api/cari-musteriler/');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const customers = await response.json();
+                console.log('PostgreSQL\'den yüklenen cari müşteri sayısı:', customers.length);
+                console.log('Cari müşteri verileri:', customers);
+                
+                const customerList = document.getElementById('customerList');
+                const customerCount = document.getElementById('customerCount');
+                
+                // Cari sayısını güncelle
+                customerCount.textContent = `Tüm cariler (${customers.length})`;
+                
+                if (customers.length === 0) {
+                    customerList.innerHTML = '<div class="empty-list"><h3>📝 Henüz Cari Eklenmemiş</h3><p>Henüz hiç cari eklenmemiş. İlk cari\'yi eklemek için yukarıdaki butona tıklayın.</p></div>';
+                    return;
+                }
+                
+                let html = '';
+                customers.forEach((customer, index) => {
+                    const date = new Date(customer.date).toLocaleDateString('tr-TR');
+                    
+                    html += `
+                        <div class="customer-item" onclick="viewCustomerDetails('${customer.id}')">
+                            <div class="customer-info">
+                                <div class="customer-name">${customer.name}</div>
+                                <div class="customer-date">📅 ${date}</div>
+                            </div>
+                            <div class="customer-actions">
+                                <button class="action-btn edit-btn" onclick="event.stopPropagation(); editCustomer('${customer.id}')">
+                                    ✏️ Düzenle
+                                </button>
+                                <button class="action-btn delete-btn" onclick="event.stopPropagation(); deleteCustomer('${customer.id}')">
+                                    ❌ Sil
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                customerList.innerHTML = html;
+                
+                // Genel toplamı güncelle
+                updateGeneralTotal();
+                
+                console.log('✅ PostgreSQL\'den cari müşteri listesi yüklendi');
+                return customers;
+            } catch (error) {
+                console.error('PostgreSQL\'den cari müşteri listesi yükleme hatası:', error);
+                alert('Cari müşteri listesi yüklenirken hata oluştu: ' + error.message);
+                
+                // Hata durumunda boş liste göster
+                const customerList = document.getElementById('customerList');
+                const customerCount = document.getElementById('customerCount');
+                customerList.innerHTML = '<div class="empty-list"><h3>❌ Veri Yükleme Hatası</h3><p>Cari müşteri listesi yüklenirken hata oluştu.</p></div>';
+                customerCount.textContent = 'Tüm cariler (0)';
+                return [];
+            }
+        }
+
+        // Müşteri detaylarını görüntüle - PostgreSQL'den müşteri bilgisi al
+        async function viewCustomerDetails(customerId) {
+            try {
+                console.log(`Müşteri detayları açılıyor - ID: ${customerId}`);
+                
+                // PostgreSQL'den müşteri bilgilerini al
+                const response = await fetch('http://127.0.0.1:8000/api/cari-musteriler/');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const customers = await response.json();
+                const customer = customers.find(c => c.id == customerId);
+                
+                if (customer) {
+                    console.log('Seçilen müşteri:', customer);
+                    
+                    // Seçilen müşteriyi localStorage'a kaydet (sayfa geçişi için)
+                    localStorage.setItem('selectedCariName', customer.name);
+                    localStorage.setItem('selectedCariId', customer.id);
+                    
+                    console.log(`✅ Müşteri seçildi: ${customer.name} (ID: ${customer.id})`);
+                    
+                    // Cari borç sayfasına yönlendir
+                    window.location.href = 'cari-borç.html';
+                } else {
+                    console.error('Müşteri bulunamadı:', customerId);
+                    alert('Seçilen müşteri PostgreSQL\'de bulunamadı!');
+                }
+            } catch (error) {
+                console.error('Müşteri detayları yükleme hatası:', error);
+                alert('Müşteri bilgileri yüklenirken hata oluştu: ' + error.message);
+            }
+        }
+
+        // Müşteri düzenle - PostgreSQL'den müşteri bilgilerini al
+        async function editCustomer(customerId) {
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/cari-musteriler/');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const customers = await response.json();
+                const customer = customers.find(c => c.id == customerId);
+                if (!customer) {
+                    alert('Cari müşteri bulunamadı!');
+                    return;
+                }
+                
+                // Modal'ı düzenleme modunda aç
+                document.getElementById('customerNameInput').value = customer.name;
+                document.getElementById('modalTitle').textContent = '✏️ Cari Düzenle';
+                document.getElementById('saveBtn').textContent = 'Güncelle';
+                document.getElementById('saveBtn').onclick = function() { updateCustomer(customerId); };
+                
+                showAddCustomerModal();
+            } catch (error) {
+                console.error('Cari müşteri düzenleme hatası:', error);
+                alert('Cari müşteri bilgileri alınırken hata oluştu: ' + error.message);
+            }
+        }
+
+        // Müşteriyi güncelle - PostgreSQL API kullanarak
+        async function updateCustomer(customerId) {
+            const customerName = document.getElementById('customerNameInput').value.trim();
+
+            if (!customerName) {
+                alert('Lütfen cari adını girin!');
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://127.0.0.1:8000/api/cari-musteriler/${customerId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name: customerName
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                console.log('Cari müşteri PostgreSQL\'de güncellendi:', result);
+
+                alert(`Cari müşteri "${result.name}" olarak PostgreSQL'de güncellendi!`);
+                
+                // Modal'ı ekleme moduna geri döndür
+                document.getElementById('modalTitle').textContent = '💰 Cari Ekle';
+                document.getElementById('saveBtn').textContent = 'Kaydet';
+                document.getElementById('saveBtn').onclick = saveCustomer;
+                
+                closeAddCustomerModal();
+                await loadCustomerList(); // Listeyi yenile
+                
+            } catch (error) {
+                console.error('Cari müşteri güncelleme hatası:', error);
+                alert('Cari müşteri PostgreSQL\'de güncellenirken hata oluştu: ' + error.message);
+            }
+        }
+
+        // Müşteri sil - PostgreSQL API kullanarak
+        async function deleteCustomer(customerId) {
+            try {
+                // Önce müşteri adını almak için listeden bul
+                const response = await fetch('http://127.0.0.1:8000/api/cari-musteriler/');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const customers = await response.json();
+                const customer = customers.find(c => c.id == customerId);
+                if (!customer) {
+                    alert('Cari müşteri bulunamadı!');
+                    return;
+                }
+                
+                if (confirm(`"${customer.name}" cari müşterisini PostgreSQL'den silmek istediğinizden emin misiniz?`)) {
+                    const deleteResponse = await fetch(`http://127.0.0.1:8000/api/cari-musteriler/${customerId}`, {
+                        method: 'DELETE'
+                    });
+
+                    if (!deleteResponse.ok) {
+                        throw new Error(`HTTP error! status: ${deleteResponse.status}`);
+                    }
+
+                    const result = await deleteResponse.json();
+                    console.log('Cari müşteri PostgreSQL\'den silindi:', result);
+                    
+                    alert(result.message);
+                    await loadCustomerList(); // Listeyi yenile
+                }
+            } catch (error) {
+                console.error('Cari müşteri silme hatası:', error);
+                alert('Cari müşteri PostgreSQL\'den silinirken hata oluştu: ' + error.message);
+            }
+        }
+
+        // Müşteri ara - PostgreSQL'den verilerle
+        async function searchCustomers() {
+            const searchTerm = document.getElementById('searchCustomer').value.toLowerCase();
+            
+            if (!searchTerm.trim()) {
+                await loadCustomerList();
+                return;
+            }
+            
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/cari-musteriler/');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const customers = await response.json();
+                const filteredCustomers = customers.filter(customer => 
+                    customer.name.toLowerCase().includes(searchTerm)
+                );
+                
+                const customerList = document.getElementById('customerList');
+                const customerCount = document.getElementById('customerCount');
+                
+                customerCount.textContent = `Arama sonuçları: ${filteredCustomers.length} cari bulundu`;
+                
+                if (filteredCustomers.length === 0) {
+                    customerList.innerHTML = '<div class="empty-list"><h3>🔍 Arama Sonucu Bulunamadı</h3><p>Aradığınız kriterlere uygun cari bulunamadı.</p></div>';
+                    return;
+                }
+                
+                let html = '';
+                filteredCustomers.forEach((customer, index) => {
+                    const date = new Date(customer.date).toLocaleDateString('tr-TR');
+                    
+                    html += `
+                        <div class="customer-item" onclick="viewCustomerDetails('${customer.id}')">
+                            <div class="customer-info">
+                                <div class="customer-name">${customer.name}</div>
+                                <div class="customer-date">📅 ${date}</div>
+                            </div>
+                            <div class="customer-actions">
+                                <button class="action-btn edit-btn" onclick="event.stopPropagation(); editCustomer('${customer.id}')">
+                                    ✏️ Düzenle
+                                </button>
+                                <button class="action-btn delete-btn" onclick="event.stopPropagation(); deleteCustomer('${customer.id}')">
+                                    ❌ Sil
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                customerList.innerHTML = html;
+                
+                // Arama sonuçlarında da genel toplamı güncelle
+                updateGeneralTotal();
+            } catch (error) {
+                console.error('Cari müşteri arama hatası:', error);
+                alert('Arama yapılırken hata oluştu: ' + error.message);
+            }
+        }
+
+        // Aramayı temizle
+        async function clearSearch() {
+            document.getElementById('searchCustomer').value = '';
+            await loadCustomerList();
+        }
+
+        // Genel toplam hesapla - SADECE CARİ BORÇ VERİLERİNDEN
+        function updateGeneralTotal() {
+            let genelToplam = 0;
+            
+            try {
+                // SADECE cari borç müşterilerini localStorage'dan oku
+                const cariBorcCustomers = JSON.parse(localStorage.getItem('cari-borç-customers') || '[]');
+                console.log('=== CARİ BORÇ GENEL TOPLAM HESAPLANIYOR ===');
+                console.log('⚠️ SADECE CARİ BORÇ VERİLERİ KULLANILIYOR - FİŞ TAKİP VERİLERİ KULLANILMIYOR!');
+                console.log('Cari borç müşteri sayısı:', cariBorcCustomers.length);
+                console.log('Cari borç müşteri listesi:', cariBorcCustomers);
+                
+                if (cariBorcCustomers.length === 0) {
+                    console.log('❌ Hiç cari borç müşterisi bulunamadı!');
+                    document.getElementById('generalTotalAmount').textContent = '₺0,00';
+                    return;
+                }
+                
+                cariBorcCustomers.forEach((customer, index) => {
+                    const customerId = customer.id;
+                    const customerName = customer.name;
+                    let customerTotal = 0;
+                    
+                    console.log(`\n--- CARİ BORÇ MÜŞTERİ ${index + 1}: ${customerName} ---`);
+                    console.log(`Cari: ${customerName} - ID: ${customerId}`);
+                    
+                    // Cari borç verilerini oku
+                    const cariBorcData = localStorage.getItem(`cari-borc-data-${customerId}`);
+                    if (cariBorcData) {
+                        try {
+                            const data = JSON.parse(cariBorcData);
+                            console.log(`Cari borç verisi bulundu:`, data);
+                            
+                            if (data && Array.isArray(data)) {
+                                let toplamBorcumuz = 0;
+                                let toplamOdenen = 0;
+                                
+                                data.forEach((row, rowIndex) => {
+                                    console.log(`Satır ${rowIndex + 1}:`, row);
+                                    
+                                    // Borcumuz hesapla (KG × Birim Fiyat + KDV)
+                                    if (row.kg && row.birimFiyat && row.kdv) {
+                                        const kg = parseFloat(row.kg) || 0;
+                                        const birimFiyat = parseFloat(row.birimFiyat) || 0;
+                                        const kdvYuzde = parseFloat(row.kdv) || 0;
+                                        
+                                        if (kg > 0 && birimFiyat > 0) {
+                                            const toplam = kg * birimFiyat;
+                                            const kdvTutari = toplam * (kdvYuzde / 100);
+                                            const borcumuz = toplam + kdvTutari;
+                                            toplamBorcumuz += borcumuz;
+                                            
+                                            console.log(`Satır ${rowIndex + 1}: KG: ${kg}, Fiyat: ${birimFiyat}, Toplam: ${toplam}, KDV: ${kdvTutari}, Borcumuz: ${borcumuz}`);
+                                        }
+                                    }
+                                    
+                                    // Ödenen tutarı ekle
+                                    if (row.odenen) {
+                                        const odenen = parseFloat(row.odenen) || 0;
+                                        toplamOdenen += odenen;
+                                        console.log(`Satır ${rowIndex + 1} ödenen: ${odenen}`);
+                                    }
+                                });
+                                
+                                customerTotal = toplamBorcumuz - toplamOdenen;
+                                console.log(`✅ Cari borç müşteri ${customerName}: Borcumuz: ${toplamBorcumuz.toFixed(2)}, Ödenen: ${toplamOdenen.toFixed(2)}, Net: ${customerTotal.toFixed(2)}`);
+                                
+                            } else {
+                                console.log(`❌ Cari borç müşteri ${customerName} için geçerli veri bulunamadı`);
+                            }
+                        } catch (error) {
+                            console.error(`❌ Cari borç müşteri ${customerName} veri parse hatası:`, error);
+                        }
+                    } else {
+                        console.log(`❌ Cari borç müşteri ${customerName} için veri bulunamadı`);
+                    }
+                    
+                    // Negatif değerleri pozitif yap (borç olarak göster)
+                    if (customerTotal < 0) {
+                        customerTotal = Math.abs(customerTotal);
+                        console.log(`Cari borç müşteri ${customerName} negatif değer pozitif yapıldı: ${customerTotal.toFixed(2)}`);
+                    }
+                    
+                    genelToplam += customerTotal;
+                    console.log(`💰 Cari borç müşteri ${customerName} toplamı: ${customerTotal.toFixed(2)}, Genel toplam: ${genelToplam.toFixed(2)}`);
+                });
+                
+                console.log(`🎯 FINAL CARİ BORÇ GENEL TOPLAM: ${genelToplam.toFixed(2)} ₺`);
+                console.log('⚠️ Bu toplam SADECE cari borç verilerinden hesaplandı!');
+                console.log('=== CARİ BORÇ GENEL TOPLAM HESAPLAMA TAMAMLANDI ===');
+                
+            } catch (error) {
+                console.error('❌ Cari borç genel toplam hesaplama hatası:', error);
+            }
+            
+            // Genel toplamı güncelle
+            document.getElementById('generalTotalAmount').textContent = formatTurkishCurrency(genelToplam);
+            console.log(`📊 Cari borç genel toplam güncellendi: ${formatTurkishCurrency(genelToplam)}`);
+        }
+
+        // Türkçe para formatı
+        function formatTurkishCurrency(amount) {
+            return new Intl.NumberFormat('tr-TR', {
+                style: 'currency',
+                currency: 'TRY',
+                minimumFractionDigits: 2
+            }).format(amount);
+        }
+
+        // Debug fonksiyonu - cari borç genel toplam hesaplama sürecini detaylı göster
+        function debugGeneralTotal() {
+            console.log('=== DEBUG: CARİ BORÇ GENEL TOPLAM HESAPLAMA ===');
+            console.log('⚠️ SADECE CARİ BORÇ VERİLERİ DEBUG EDİLİYOR!');
+            
+            try {
+                // Tüm localStorage verilerini kontrol et
+                console.log('Tüm localStorage anahtarları:', Object.keys(localStorage));
+                
+                // Cari borç müşteri listesini kontrol et
+                const cariBorcCustomers = JSON.parse(localStorage.getItem('cari-borç-customers') || '[]');
+                console.log('Cari borç müşteri listesi:', cariBorcCustomers);
+                console.log('Cari borç müşteri sayısı:', cariBorcCustomers.length);
+                
+                if (cariBorcCustomers.length === 0) {
+                    console.log('❌ Hiç cari borç müşterisi bulunamadı!');
+                    return;
+                }
+                
+                cariBorcCustomers.forEach((customer, index) => {
+                    console.log(`\n--- CARİ BORÇ MÜŞTERİ ${index + 1}: ${customer.name} ---`);
+                    console.log('Cari ID:', customer.id);
+                    console.log('Cari Adı:', customer.name);
+                    console.log('Cari Tarihi:', customer.date);
+                    
+                    // Cari borç verilerini kontrol et
+                    const cariBorcData = localStorage.getItem(`cari-borc-data-${customer.id}`);
+                    console.log('Cari borç veri anahtarı:', `cari-borc-data-${customer.id}`);
+                    console.log('Cari borç veri:', cariBorcData);
+                    
+                    if (cariBorcData) {
+                        try {
+                            const data = JSON.parse(cariBorcData);
+                            console.log('Parse edilen cari borç veri:', data);
+                            
+                            if (data && Array.isArray(data)) {
+                                let toplamBorcumuz = 0;
+                                let toplamOdenen = 0;
+                                
+                                data.forEach((row, rowIndex) => {
+                                    console.log(`Satır ${rowIndex + 1}:`, row);
+                                    
+                                    // Borcumuz hesapla
+                                    if (row.kg && row.birimFiyat && row.kdv) {
+                                        const kg = parseFloat(row.kg) || 0;
+                                        const birimFiyat = parseFloat(row.birimFiyat) || 0;
+                                        const kdvYuzde = parseFloat(row.kdv) || 0;
+                                        
+                                        if (kg > 0 && birimFiyat > 0) {
+                                            const toplam = kg * birimFiyat;
+                                            const kdvTutari = toplam * (kdvYuzde / 100);
+                                            const borcumuz = toplam + kdvTutari;
+                                            toplamBorcumuz += borcumuz;
+                                            
+                                            console.log(`Satır ${rowIndex + 1}: KG: ${kg}, Fiyat: ${birimFiyat}, Toplam: ${toplam}, KDV: ${kdvTutari}, Borcumuz: ${borcumuz}`);
+                                        }
+                                    }
+                                    
+                                    // Ödenen tutarı ekle
+                                    if (row.odenen) {
+                                        const odenen = parseFloat(row.odenen) || 0;
+                                        toplamOdenen += odenen;
+                                        console.log(`Satır ${rowIndex + 1} ödenen: ${odenen}`);
+                                    }
+                                });
+                                
+                                const netBorc = toplamBorcumuz - toplamOdenen;
+                                console.log(`Cari borç müşteri ${customer.name}: Borcumuz: ${toplamBorcumuz.toFixed(2)}, Ödenen: ${toplamOdenen.toFixed(2)}, Net: ${netBorc.toFixed(2)}`);
+                            } else {
+                                console.log(`❌ Cari borç müşteri ${customer.name} için geçerli veri bulunamadı`);
+                            }
+                        } catch (error) {
+                            console.error(`❌ Cari borç müşteri ${customer.name} veri parse hatası:`, error);
+                        }
+                    } else {
+                        console.log(`❌ Cari borç müşteri ${customer.name} için veri bulunamadı`);
+                    }
+                });
+                
+                console.log('\n⚠️ DEBUG: SADECE CARİ BORÇ VERİLERİ KONTROL EDİLDİ!');
+                console.log('=== CARİ BORÇ DEBUG TAMAMLANDI ===');
+                
+            } catch (error) {
+                console.error('Cari borç debug hatası:', error);
+            }
+        }
+
+        // ESC tuşu ile modal kapat
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const modal = document.getElementById('addCustomerModal');
+                if (modal && modal.style.display === 'flex') {
+                    closeAddCustomerModal();
+                        }
+                    }
+                });
+
+        // Modal dışına tıklayınca kapat
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('addCustomerModal');
+            if (modal) {
+                modal.addEventListener('click', function(event) {
+                    if (event.target === modal) {
+                        closeAddCustomerModal();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+

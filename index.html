@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Muhaseben</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 40px;
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* Increased from 200px */
+            gap: 35px; /* Increased from 25px */
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 35px; /* Increased from 25px */
+            font-size: 18px; /* Increased from 16px */
+            font-weight: bold;
+            border: none;
+            border-radius: 20px; /* Increased from 15px */
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            min-height: 150px; /* Increased from 120px */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.4;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15); /* Enhanced shadow */
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn div {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn div:first-child {
+            font-size: 32px; /* Increased from 24px */
+        }
+        
+        .btn:hover {
+            transform: translateY(-5px); /* Increased from -2px */
+            box-shadow: 0 12px 35px rgba(0,0,0,0.25); /* Enhanced shadow */
+        }
+        
+        .btn-1 { background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); color: white; }
+        .btn-2 { background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%); color: white; }
+        .btn-3 { background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%); color: white; }
+        .btn-4 { background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%); color: white; }
+        .btn-5 { background: linear-gradient(135deg, #F44336 0%, #D32F2F 100%); color: white; }
+        .btn-6 { background: linear-gradient(135deg, #607D8B 0%, #455A64 100%); color: white; }
+        .btn-7 { background: linear-gradient(135deg, #00BCD4 0%, #0097A7 100%); color: white; }
+        .btn-8 { background: linear-gradient(135deg, #E91E63 0%, #C2185B 100%); color: white; }
+        .btn-9 { background: linear-gradient(135deg, #FF5722 0%, #E64A19 100%); color: white; }
+        .btn-10 { background: linear-gradient(135deg, #795548 0%, #5D4037 100%); color: white; }
+
+
+        /* Responsive tasarım */
+        @media (max-width: 768px) {
+            .container > div:first-child {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .container > div:first-child > div:last-child {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .button-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+            
+            .btn {
+                min-height: 80px;
+                font-size: 14px;
+            }
+            
+            .btn div:first-child {
+                font-size: 20px;
+            }
+            
+
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Üst menü butonları için hover efektleri */
+        .container button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        /* Hoş geldin ve misafir mesajları için özel stiller */
+        .welcome-message, .guest-message {
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .welcome-message button:hover {
+            background: rgba(255,255,255,0.3) !important;
+            transform: translateY(-1px);
+        }
+
+        /* Backend durum mesajları için stiller */
+        .backend-status-message {
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .backend-start-message {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -60%);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%);
+            }
+        }
+
+        /* Hata mesajı stilleri */
+        .error-message {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .warning-message {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(243, 156, 18, 0.3);
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .info-message {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .customize-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .customize-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            background: linear-gradient(135deg, #764ba2, #667eea);
+        }
+
+        .customize-btn::before {
+            content: '🎨';
+            font-size: 16px;
+        }
+
+        .background-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            max-width: 400px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: #333;
+            font-size: 20px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+            padding: 5px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .close-modal:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .bg-option {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .bg-option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateX(5px);
+        }
+
+        .bg-option.active {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .custom-bg-input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .custom-bg-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .bg-preview {
+            width: 100%;
+            height: 80px;
+            margin: 10px 0;
+            border-radius: 10px;
+            background-size: cover;
+            background-position: center;
+            border: 2px solid #e0e0e0;
+            background-color: #f8f9fa;
+        }
+
+        .drop-zone {
+            width: 100%;
+            height: 120px;
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #f8f9ff, #e8f2ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 15px 0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .drop-zone:hover {
+            border-color: #764ba2;
+            background: linear-gradient(135deg, #f0f4ff, #e0e8ff);
+            transform: translateY(-2px);
+        }
+
+        .drop-zone.dragover {
+            border-color: #27ae60;
+            background: linear-gradient(135deg, #f0fff4, #e0ffe8);
+            transform: scale(1.02);
+        }
+
+        .drop-zone-content {
+            text-align: center;
+            color: #667eea;
+        }
+
+        .drop-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .drop-text {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .drop-text-small {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        .image-settings {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .image-settings label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .image-settings select {
+            padding: 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            transition: border-color 0.3s;
+        }
+
+        .image-settings select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin: 20px 0 10px 0;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .message {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 3000;
+            animation: slideDown 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .message.success {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+        }
+
+        .message.error {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .logout-message {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-weight: 600;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateX(-50%) translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        body {
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            transition: background-image 0.5s ease;
+        }
+
+        /* Cari Borç Tedarikçi Seçim Modal Stilleri */
+        .cari-borc-selection h4 {
+            margin: 0 0 25px 0;
+            color: #2c3e50;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .cari-borc-options {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .cari-borc-btn {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 25px 30px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cari-borc-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .cari-borc-btn:hover::before {
+            left: 100%;
+        }
+
+        .ekle-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+        }
+
+        .ekle-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(40, 167, 69, 0.4);
+        }
+
+        .liste-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .liste-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-icon {
+            font-size: 32px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        .btn-content {
+            flex: 1;
+        }
+
+        .btn-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .btn-description {
+            font-size: 14px;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+
+        /* Modal Stilleri */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 99999;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px) scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .close-modal:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .cari-borc-selection h4 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .cari-borc-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .cari-borc-btn {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            min-height: 80px;
+        }
+
+        .cari-borc-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .ekle-btn {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+        }
+
+        .liste-btn {
+            background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+            color: white;
+        }
+
+        .btn-icon {
+            font-size: 24px;
+            min-width: 30px;
+        }
+
+        .btn-content {
+            flex: 1;
+        }
+
+        .btn-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .btn-description {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <button class="customize-btn" onclick="openCustomizeModal()">Özelleştir</button>
+
+
+
+    <!-- Arka Plan Özelleştirme Modal -->
+    <div id="customizeModal" class="background-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🎨 Arka Plan Özelleştir</h3>
+                <button class="close-modal" onclick="closeCustomizeModal()">&times;</button>
+            </div>
+            
+            <div class="section-title">🌈 Hazır Temalar</div>
+            <button class="bg-option active" onclick="setBackground('default')">Varsayılan</button>
+            <button class="bg-option" onclick="setBackground('gradient1')">Mavi-Mor Gradient</button>
+            <button class="bg-option" onclick="setBackground('gradient2')">Pembe-Kırmızı Gradient</button>
+            <button class="bg-option" onclick="setBackground('gradient3')">Mavi-Açık Mavi</button>
+            <button class="bg-option" onclick="setBackground('gradient4')">Turuncu-Kırmızı Gradient</button>
+            <button class="bg-option" onclick="setBackground('gradient5')">Mor-Lacivert Gradient</button>
+            <button class="bg-option" onclick="setBackground('gradient6')">Yeşil-Açık Yeşil</button>
+            <button class="bg-option" onclick="setBackground('pattern1')">Çizgili Desen</button>
+            <button class="bg-option" onclick="setBackground('pattern2')">Dairesel Desen</button>
+            <button class="bg-option" onclick="setBackground('pattern3')">Kareli Desen</button>
+            <button class="bg-option" onclick="setBackground('solid1')">Koyu Mavi</button>
+            <button class="bg-option" onclick="setBackground('solid2')">Koyu Gri</button>
+            <button class="bg-option" onclick="setBackground('solid3')">Mor</button>
+            
+            <div class="section-title">📁 Özel Resim</div>
+            
+            <!-- Sürükle-Bırak Alanı -->
+            <div id="dropZone" class="drop-zone" ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                <div class="drop-zone-content">
+                    <div class="drop-icon">📁</div>
+                    <div class="drop-text">Resim dosyasını buraya sürükleyin</div>
+                    <div class="drop-text-small">veya</div>
+                </div>
+            </div>
+            
+            <!-- Dosya Seçimi -->
+            <input type="file" id="customImage" accept="image/*" class="custom-bg-input" onchange="previewCustomImage(this)" placeholder="Resim seçin">
+            <input type="text" id="customUrl" placeholder="Resim URL'si girin" class="custom-bg-input" onchange="previewCustomUrl(this.value)">
+            
+            <!-- Resim Düzenleme -->
+            <div class="section-title">⚙️ Resim Ayarları</div>
+            <div class="image-settings">
+                <label>Boyut:</label>
+                <select id="bgSize" onchange="updateImageSettings()">
+                    <option value="cover">Kapla (Cover)</option>
+                    <option value="contain">Sığdır (Contain)</option>
+                    <option value="auto">Otomatik</option>
+                </select>
+                
+                <label>Pozisyon:</label>
+                <select id="bgPosition" onchange="updateImageSettings()">
+                    <option value="center">Merkez</option>
+                    <option value="top">Üst</option>
+                    <option value="bottom">Alt</option>
+                    <option value="left">Sol</option>
+                    <option value="right">Sağ</option>
+                </select>
+                
+                <label>Tekrar:</label>
+                <select id="bgRepeat" onchange="updateImageSettings()">
+                    <option value="no-repeat">Tekrarlama</option>
+                    <option value="repeat">Tekrarla</option>
+                    <option value="repeat-x">Yatay Tekrarla</option>
+                    <option value="repeat-y">Dikey Tekrarla</option>
+                </select>
+            </div>
+            
+            <div id="imagePreview" class="bg-preview"></div>
+            
+            <button class="bg-option" onclick="applyCustomBackground()" style="background: #27ae60; color: white; margin-top: 10px;">🎯 Arka Plan Olarak Ayarla</button>
+            <button class="bg-option" onclick="resetBackground()" style="background: #e74c3c; color: white; margin-top: 10px;">Sıfırla</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div style="text-align: center; margin-bottom: 40px;">
+            <h1 style="margin: 0;">Muhaseben</h1>
+
+            <div style="margin-top: 15px; display: flex; gap: 15px; justify-content: center; align-items: center;">
+                <button id="logout-btn" onclick="logout()" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-size: 14px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3); font-weight: 600;">
+                    🚪 Çıkış Yap
+                </button>
+            </div>
+        </div>
+        
+
+        
+        <div class="button-grid">
+            <button class="btn btn-1" onclick="fisTakip()">
+                <div>📋<br>Fiş Takip</div>
+            </button>
+            <button class="btn btn-2" onclick="cariBorcTedarikci()">
+                <div>💰<br>Cari Borç Tedarikçi</div>
+            </button>
+            <button class="btn btn-3" onclick="tepsiSayisi()">
+                <div>📦<br>Tepsi Sayısı</div>
+            </button>
+            <button class="btn btn-4" onclick="karZarar()">
+                <div>📊<br>Kar Zarar</div>
+            </button>
+            <button class="btn btn-5" onclick="odemePlani()">
+                <div>📅<br>Ödeme Planı</div>
+            </button>
+            <button class="btn btn-6" onclick="nakitAkisi()">
+                <div>💸<br>Nakit Akışı</div>
+            </button>
+            <button class="btn btn-7" onclick="personelMaas()">
+                <div>👥<br>Personel Maaş</div>
+            </button>
+            <button class="btn btn-8" onclick="musteriFiyatTeklifleri()">
+                <div>💼<br>Müşteri Fiyat Tekliflerimiz</div>
+            </button>
+
+            <button class="btn btn-10" onclick="depoTakip()">
+                <div>🏭<br>Depo Takip</div>
+            </button>
+
+        </div>
+        
+
+    </div>
+
+    <script>
+        function fisTakip() {
+            try {
+            window.location.href = 'fis-takip-giris.html';
+            } catch (error) {
+                console.error('Fiş Takip sayfasına yönlendirme hatası:', error);
+                showErrorMessage('Fiş Takip sayfasına yönlendirilemedi. Lütfen tekrar deneyin.');
+            }
+        }
+        
+        function cariBorcTedarikci() {
+            // Modal açmak yerine direkt cari borç tedarikçi sayfasına git
+            try {
+                window.location.href = 'cari-borç-tedarikçi.html';
+            } catch (error) {
+                console.error('Cari Borç Tedarikçi sayfasına yönlendirme hatası:', error);
+                showErrorMessage('Cari Borç Tedarikçi sayfasına yönlendirilemedi. Lütfen tekrar deneyin.');
+            }
+        }
+
+        // Cari Borç Tedarikçi seçim modalını göster
+        function showCariBorcModal() {
+            document.getElementById('cariBorcModal').style.display = 'flex';
+        }
+
+        // Cari Borç Tedarikçi seçim modalını kapat
+        function closeCariBorcModal() {
+            document.getElementById('cariBorcModal').style.display = 'none';
+        }
+
+        // Cari Borç Tedarikçi Ekle sayfasına git
+        function goToCariBorcEkle() {
+            closeCariBorcModal();
+            try {
+                window.location.href = 'cari-borç.html';
+            } catch (error) {
+                console.error('Cari Borç Tedarikçi sayfasına yönlendirme hatası:', error);
+                showErrorMessage('Cari Borç Tedarikçi sayfasına yönlendirilemedi. Lütfen tekrar deneyin.');
+            }
+        }
+
+        // Cari Borç Tedarikçi Listesi sayfasına git
+        function goToCariBorcListe() {
+            closeCariBorcModal();
+            try {
+                window.location.href = 'cari-borç-liste.html';
+            } catch (error) {
+                console.error('Cari Borç Tedarikçi Listesi sayfasına yönlendirme hatası:', error);
+                showErrorMessage('Cari Borç Tedarikçi Listesi sayfasına yönlendirilemedi. Lütfen tekrar deneyin.');
+            }
+        }
+        
+        // Cari isim girişi bölümünü göster
+        function showCariNameInput() {
+            document.getElementById('cariNameInputSection').style.display = 'block';
+            document.getElementById('cariNameInput').focus();
+        }
+        
+        // Girilen isimle cari borç sayfasına git
+        function goToCariBorcWithName() {
+            const cariName = document.getElementById('cariNameInput').value.trim();
+            
+            if (!cariName) {
+                alert('Lütfen cari ismini girin!');
+                return;
+            }
+            
+            // Cari ismini cari-borç-customers listesine ekle
+            let cariBorcCustomers = JSON.parse(localStorage.getItem('cari-borç-customers') || '[]');
+            
+            // Aynı isimde cari var mı kontrol et
+            const existingCari = cariBorcCustomers.find(customer => 
+                customer.name.toLowerCase() === cariName.toLowerCase() && customer.type === 'cari'
+            );
+            
+            if (existingCari) {
+                alert('Bu cari ismi zaten mevcut!');
+                return;
+            }
+            
+            // Yeni cari'yi ekle
+            cariBorcCustomers.push({
+                id: Date.now(),
+                name: cariName,
+                date: new Date().toISOString(),
+                type: 'cari'
+            });
+            
+            // Cari-borç-customers listesini güncelle
+            localStorage.setItem('cari-borç-customers', JSON.stringify(cariBorcCustomers));
+            
+            // Cari ismini seçili olarak da kaydet
+            localStorage.setItem('selectedCariName', cariName);
+            
+            closeCariBorcModal();
+            try {
+                window.location.href = 'cari-borç.html';
+            } catch (error) {
+                console.error('Cari Borç Tedarikçi sayfasına yönlendirme hatası:', error);
+                showErrorMessage('Cari Borç Tedarikçi sayfasına yönlendirilemedi. Lütfen tekrar deneyin.');
+            }
+        }
+        
+        function tepsiSayisi() {
+            try {
+                window.location.href = 'tepsi-sayisi.html';
+            } catch (error) {
+                console.error('Tepsi sayısı sayfasına yönlendirme hatası:', error);
+                alert('Tepsi sayısı sayfasına yönlendirilemedi. Lütfen tekrar deneyin.');
+            }
+        }
+        
+        function karZarar() {
+            window.location.href = 'kar-zarar.html';
+        }
+        
+        function odemePlani() {
+            window.location.href = 'odeme-plani.html';
+        }
+        
+        function nakitAkisi() {
+            window.location.href = 'Nakit-Akışı.html';
+        }
+        
+        function personelMaas() {
+            window.location.href = 'Personel-Maas.html';
+        }
+
+        function musteriFiyatTeklifleri() {
+            try {
+                window.location.href = 'musterı fıyat teklıflerımız.html';
+            } catch (error) {
+                console.error('Müşteri Fiyat Teklifleri sayfasına yönlendirme hatası:', error);
+                alert('Müşteri Fiyat Teklifleri sayfasına yönlendirilemedi. Lütfen tekrar deneyin.');
+            }
+        }
+
+
+
+        function depoTakip() {
+            try {
+                window.location.href = 'depo-takip.html';
+            } catch (error) {
+                console.error('Depo Takip sayfasına yönlendirme hatası:', error);
+                alert('Depo Takip sayfasına yönlendirilemedi. Lütfen tekrar deneyin.');
+            }
+        }
+        
+
+
+
+
+
+
+
+
+
+        // ESC tuşu ile modal kapat
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const modal = document.getElementById('cariBorcModal');
+                if (modal && modal.style.display === 'flex') {
+                    closeCariBorcModal();
+                }
+            }
+        });
+
+        // Modal dışına tıklayınca kapat
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('cariBorcModal');
+            if (modal) {
+                modal.addEventListener('click', function(event) {
+                    if (event.target === modal) {
+                        closeCariBorcModal();
+                    }
+                });
+            }
+        });
+
+        // Kullanıcı giriş kontrolü
+        function checkUserAuth() {
+            // Çıkış butonunu her zaman görünür yap
+            const logoutBtn = document.getElementById('logout-btn');
+            if (logoutBtn) {
+                logoutBtn.style.display = 'inline-block';
+            }
+        }
+        
+
+        
+
+        
+        // Özelleştir modal'ını aç
+        function openCustomizeModal() {
+            document.getElementById('customizeModal').style.display = 'block';
+        }
+
+        // Özelleştir modal'ını kapat
+        function closeCustomizeModal() {
+            document.getElementById('customizeModal').style.display = 'none';
+        }
+
+        // Arka plan ayarla
+        function setBackground(type, updateActive = true) {
+            const body = document.body;
+            
+            // Arka planı ayarla
+            switch(type) {
+                case 'default':
+                    body.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                    break;
+                case 'gradient1':
+                    body.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                    break;
+                case 'gradient2':
+                    body.style.background = 'linear-gradient(135deg, #e91e63 0%, #ff5722 100%)';
+                    break;
+                case 'gradient3':
+                    body.style.background = 'linear-gradient(135deg, #00bcd4 0%, #009688 100%)';
+                    break;
+                case 'gradient4':
+                    body.style.background = 'linear-gradient(135deg, #ff9800 0%, #f44336 100%)';
+                    break;
+                case 'gradient5':
+                    body.style.background = 'linear-gradient(135deg, #9c27b0 0%, #673ab7 100%)';
+                    break;
+                case 'gradient6':
+                    body.style.background = 'linear-gradient(135deg, #4caf50 0%, #8bc34a 100%)';
+                    break;
+                case 'pattern1':
+                    body.style.background = 'repeating-linear-gradient(45deg, #667eea, #667eea 10px, #764ba2 10px, #764ba2 20px)';
+                    break;
+                case 'pattern2':
+                    body.style.background = 'radial-gradient(circle at 25% 25%, #667eea, #764ba2)';
+                    break;
+                case 'pattern3':
+                    body.style.background = 'linear-gradient(90deg, #667eea 25%, #764ba2 25%, #764ba2 50%, #667eea 50%, #667eea 75%, #764ba2 75%)';
+                    body.style.backgroundSize = '40px 40px';
+                    break;
+                case 'solid1':
+                    body.style.background = '#2c3e50';
+                    break;
+                case 'solid2':
+                    body.style.background = '#34495e';
+                    break;
+                case 'solid3':
+                    body.style.background = '#8e44ad';
+                    break;
+            }
+            
+            // Local storage'a kaydet
+            localStorage.setItem('background_theme', type);
+            
+            // Active sınıfını güncelle (sadece kullanıcı tıkladığında)
+            if (updateActive && event && event.target) {
+                // Tüm bg-option'lardan active sınıfını kaldır
+                document.querySelectorAll('.bg-option').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                // Seçilen butona active sınıfını ekle
+                const clickedButton = event.target;
+                if (clickedButton && clickedButton.classList.contains('bg-option')) {
+                    clickedButton.classList.add('active');
+                }
+            }
+        }
+
+        // Özel resim yükle
+        function previewCustomImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('imagePreview').innerHTML = 
+                        `<img src="${e.target.result}" style="max-width: 100%; border-radius: 10px;">`;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // URL'den resim yükle
+        function previewCustomUrl(url) {
+            if (url) {
+                document.getElementById('imagePreview').innerHTML = 
+                    `<img src="${url}" style="max-width: 100%; border-radius: 10px;">`;
+            }
+        }
+
+        // Sürükle-bırak işlemleri
+        function handleDragOver(e) {
+            e.preventDefault();
+            document.getElementById('dropZone').classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            document.getElementById('dropZone').classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            document.getElementById('dropZone').classList.remove('drag-over');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                document.getElementById('customImage').files = files;
+                previewCustomImage(document.getElementById('customImage'));
+            }
+        }
+
+        // Resim ayarlarını güncelle
+        function updateImageSettings() {
+            const size = document.getElementById('bgSize').value;
+            const position = document.getElementById('bgPosition').value;
+            const repeat = document.getElementById('bgRepeat').value;
+            
+            // Bu fonksiyon özel resim arka planı için kullanılacak
+            console.log('Resim ayarları güncellendi:', { size, position, repeat });
+        }
+
+        // Özel arka planı uygula
+        function applyCustomBackground() {
+            const customImage = document.getElementById('customImage');
+            const customUrl = document.getElementById('customUrl').value;
+            
+            if (customImage.files.length > 0) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.body.style.backgroundImage = `url(${e.target.result})`;
+                    document.body.style.backgroundSize = document.getElementById('bgSize').value;
+                    document.body.style.backgroundPosition = document.getElementById('bgPosition').value;
+                    document.body.style.backgroundRepeat = document.getElementById('bgRepeat').value;
+                    
+                    localStorage.setItem('custom_background', e.target.result);
+                    localStorage.setItem('background_settings', JSON.stringify({
+                        size: document.getElementById('bgSize').value,
+                        position: document.getElementById('bgPosition').value,
+                        repeat: document.getElementById('bgRepeat').value
+                    }));
+                    
+                    closeCustomizeModal();
+                };
+                reader.readAsDataURL(customImage.files[0]);
+            } else if (customUrl) {
+                document.body.style.backgroundImage = `url(${customUrl})`;
+                document.body.style.backgroundSize = document.getElementById('bgSize').value;
+                document.body.style.backgroundPosition = document.getElementById('bgPosition').value;
+                document.body.style.backgroundRepeat = document.getElementById('bgRepeat').value;
+                
+                localStorage.setItem('custom_background', customUrl);
+                localStorage.setItem('background_settings', JSON.stringify({
+                    size: document.getElementById('bgSize').value,
+                    position: document.getElementById('bgPosition').value,
+                    repeat: document.getElementById('bgRepeat').value
+                }));
+                
+                closeCustomizeModal();
+            }
+        }
+
+        // Kaydedilen arka plan temasını yükle
+        function loadSavedBackground() {
+            const savedTheme = localStorage.getItem('background_theme');
+            const customBackground = localStorage.getItem('custom_background');
+            const backgroundSettings = localStorage.getItem('background_settings');
+            
+            if (customBackground) {
+                // Özel resim arka planı
+                document.body.style.backgroundImage = `url(${customBackground})`;
+                if (backgroundSettings) {
+                    const settings = JSON.parse(backgroundSettings);
+                    document.body.style.backgroundSize = settings.size || 'cover';
+                    document.body.style.backgroundPosition = settings.position || 'center';
+                    document.body.style.backgroundRepeat = settings.repeat || 'no-repeat';
+                }
+            } else if (savedTheme) {
+                // Hazır tema
+                setBackground(savedTheme, false);
+                
+                // Modal'da doğru butonu active yap
+                setTimeout(() => {
+                    const activeButton = document.querySelector(`[onclick="setBackground('${savedTheme}')"]`);
+                    if (activeButton) {
+                        document.querySelectorAll('.bg-option').forEach(btn => {
+                            btn.classList.remove('active');
+                        });
+                        activeButton.classList.add('active');
+                    }
+                }, 100);
+            }
+        }
+
+        // Arka planı sıfırla
+        function resetBackground() {
+            document.body.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            document.body.style.backgroundImage = '';
+            document.body.style.backgroundSize = '';
+            document.body.style.backgroundPosition = '';
+            document.body.style.backgroundRepeat = '';
+            
+            localStorage.removeItem('background_theme');
+            localStorage.removeItem('custom_background');
+            localStorage.removeItem('background_settings');
+            
+            closeCustomizeModal();
+        }
+
+        // Çıkış yapma fonksiyonu
+        function logout() {
+            if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
+                // Local storage'dan auth bilgilerini temizle
+                localStorage.removeItem('access_token');
+                localStorage.removeItem('user');
+                localStorage.removeItem('is_admin');
+                
+                // Çıkış mesajı göster
+                alert('Başarıyla çıkış yaptınız!');
+                
+                // Login sayfasına yönlendir
+                window.location.href = 'login.html';
+            }
+        }
+        
+
+
+        // Sayfa yüklendiğinde çalışacak
+        document.addEventListener('DOMContentLoaded', function() {
+            // Kullanıcı giriş kontrolü
+            checkUserAuth();
+            
+            // Kaydedilen arka plan temasını yükle
+            loadSavedBackground();
+        });
+    </script>
+
+    <!-- Cari Borç Seçim Modal -->
+    <div id="cariBorcModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>💰 Cari Borç Tedarikçi İşlemleri</h3>
+                <button class="close-modal" onclick="closeCariBorcModal()">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="cari-borc-selection">
+                    <h4>Ne yapmak istiyorsunuz?</h4>
+                    
+                    <div class="cari-borc-options">
+                        <button class="cari-borc-btn ekle-btn" onclick="showCariNameInput()">
+                            <div class="btn-icon">➕</div>
+                            <div class="btn-content">
+                                <div class="btn-title">Cari Borç Tedarikçi Ekle</div>
+                                <div class="btn-description">Yeni cari borç tedarikçi kaydı ekle</div>
+                            </div>
+                        </button>
+                        
+                        <button class="cari-borc-btn liste-btn" onclick="goToCariBorcListe()">
+                            <div class="btn-icon">📋</div>
+                            <div class="btn-content">
+                                <div class="btn-title">Cari Borç Tedarikçi Listesi</div>
+                                <div class="btn-description">Mevcut cari borç tedarikçilerini görüntüle</div>
+                            </div>
+                        </button>
+                    </div>
+                    
+                    <!-- Cari İsim Girişi -->
+                    <div id="cariNameInputSection" style="display: none; margin-top: 20px; padding: 20px; background: #f8f9fa; border-radius: 15px; border: 2px dashed #dee2e6;">
+                        <h4 style="margin-bottom: 15px; color: #495057;">🏷️ Cari İsim Girişi</h4>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <input type="text" id="cariNameInput" placeholder="Cari ismini girin..." 
+                                   style="flex: 1; padding: 12px 15px; border: 2px solid #e9ecef; border-radius: 10px; font-size: 16px; outline: none; transition: border-color 0.3s ease;">
+                            <button onclick="goToCariBorcWithName()" 
+                                    style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; border: none; padding: 12px 20px; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+                                ➡️ Git
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

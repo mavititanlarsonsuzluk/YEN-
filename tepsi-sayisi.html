@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tepsi Sayısı Takip</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-weight: 800;
+            letter-spacing: -1px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header p {
+            font-size: 1.3em;
+            opacity: 0.95;
+            font-weight: 300;
+            position: relative;
+            z-index: 2;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 18px 35px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            backdrop-filter: blur(10px);
+        }
+
+        .back-button:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.6);
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .summary-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .summary-box {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: 1px solid rgba(255,255,255,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+        }
+
+        .summary-box h3 {
+            font-size: 1.4em;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-weight: 700;
+        }
+
+        .summary-box .value {
+            font-size: 2.5em;
+            font-weight: 800;
+            color: #667eea;
+            text-shadow: 2px 2px 4px rgba(102, 126, 234, 0.2);
+            margin-bottom: 10px;
+        }
+
+        .summary-box .description {
+            color: #6c757d;
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+
+        .customers-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .customer-category {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .category-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .category-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .category-header h2 {
+            margin: 0;
+            font-size: 1.8em;
+            font-weight: 700;
+            position: relative;
+            z-index: 2;
+        }
+
+        .category-header .count {
+            margin-top: 10px;
+            font-size: 1.2em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 2;
+        }
+
+        .customer-list {
+            padding: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .customer-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #f8f9fa;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .customer-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .customer-item:hover::before {
+            transform: scaleY(1);
+        }
+
+        .customer-item:last-child {
+            border-bottom: none;
+        }
+
+        .customer-item:hover {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            transform: translateX(10px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .customer-info {
+            flex: 1;
+        }
+
+        .customer-name {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .customer-date {
+            color: #6c757d;
+            font-size: 0.95em;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tray-count {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 15px;
+            font-size: 1.1em;
+            font-weight: 700;
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .toptan-tray {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.3);
+        }
+
+        .kurumsal-tray {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .empty-list {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+
+        .empty-list h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .empty-list p {
+            font-size: 1em;
+            line-height: 1.6;
+        }
+
+        .search-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: 1px solid rgba(255,255,255,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .search-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+        }
+
+        .search-inputs {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .search-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .search-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .clear-btn {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.3);
+        }
+
+        .clear-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(108, 117, 125, 0.4);
+        }
+
+        .whatsapp-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 211, 102, 0.4);
+        }
+
+        .jpg-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        /* Responsive Tasarım */
+        @media (max-width: 1200px) {
+            .customers-section {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 20px;
+            }
+            
+            .header {
+                padding: 30px 20px;
+            }
+            
+            .header h1 {
+                font-size: 2.2em;
+            }
+            
+            .content {
+                padding: 25px;
+            }
+            
+            .summary-section {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .search-inputs {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .search-buttons {
+                justify-content: center;
+            }
+            
+            .customer-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .tray-count {
+                width: 100%;
+                text-align: center;
+            }
+            
+            .back-button {
+                top: 15px;
+                right: 15px;
+                padding: 15px 25px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .category-header h2 {
+                font-size: 1.5em;
+            }
+            
+            .customer-name {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-button" onclick="goBack()">🏠 Ana Menü</button>
+            <h1>📦 TEPŞİ SAYISI TAKİP</h1>
+            <p>Tüm müşterilerin tepsi sayılarını görüntüleyin</p>
+        </div>
+
+        <div class="content">
+            <!-- ÖZET BÖLÜMÜ -->
+            <div class="summary-section">
+                <div class="summary-box">
+                    <h3>🏪 TOPLAM TOPTAN MÜŞTERİ</h3>
+                    <div class="value" id="toplam-toptan">0</div>
+                    <div class="description">Giden tepsi sayısı</div>
+                </div>
+                <div class="summary-box">
+                    <h3>🏢 TOPLAM KURUMSAL MÜŞTERİ</h3>
+                    <div class="value" id="toplam-kurumsal">0</div>
+                    <div class="description">Kalan tepsi sayısı</div>
+                </div>
+                <div class="summary-box">
+                    <h3>📊 GENEL TOPLAM</h3>
+                    <div class="value" id="genel-toplam">0</div>
+                    <div class="description">Tüm tepsi sayısı</div>
+                </div>
+            </div>
+
+            <!-- Arama Bölümü -->
+            <div class="search-section">
+                <div class="search-inputs">
+                    <input type="text" id="searchInput" placeholder="Müşteri adı ile ara..." 
+                           class="search-input">
+                </div>
+                            <div class="search-buttons">
+                <button class="search-btn" onclick="searchCustomers()">🔍 Ara</button>
+                <button class="clear-btn" onclick="clearSearch()">🗑️ Temizle</button>
+                <button class="clear-btn" onclick="clearAllTepsiData()" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">🧹 Tüm Tepsi Verilerini Temizle</button>
+                <button class="whatsapp-btn" onclick="shareToWhatsApp()" style="background: linear-gradient(135deg, #25d366 0%, #128c7e 100%); color: white; border: none; padding: 12px 25px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.3s ease; box-shadow: 0 5px 15px rgba(37, 211, 102, 0.3);">
+                    📱 WhatsApp'ta Paylaş
+                </button>
+                <button class="jpg-btn" onclick="generateJPGReport()" style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%); color: white; border: none; padding: 12px 25px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.3s ease; box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);">
+                    📸 JPG Rapor Oluştur
+                </button>
+            </div>
+            </div>
+
+            <!-- MÜŞTERİ LİSTELERİ -->
+            <div class="customers-section">
+                <!-- TOPTAN MÜŞTERİLER -->
+                <div class="customer-category">
+                    <div class="category-header">
+                        <h2>🏪 TOPTAN MÜŞTERİLER</h2>
+                        <div class="count" id="toptan-count">0 müşteri</div>
+                    </div>
+                    <div class="customer-list" id="toptan-list">
+                        <!-- Toptan müşteriler JavaScript ile yüklenecek -->
+                    </div>
+                </div>
+
+                <!-- KURUMSAL MÜŞTERİLER -->
+                <div class="customer-category">
+                    <div class="category-header">
+                        <h2>🏢 KURUMSAL MÜŞTERİLER</h2>
+                        <div class="count" id="kurumsal-count">0 müşteri</div>
+                    </div>
+                    <div class="customer-list" id="kurumsal-list">
+                        <!-- Kurumsal müşteriler JavaScript ile yüklenecek -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HTML2Canvas kütüphanesi -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <script>
+        let allCustomers = [];
+        let filteredCustomers = [];
+
+        // Sayfa yüklendiğinde çalışacak fonksiyonlar
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCustomerData();
+            setupSearch();
+        });
+
+        // Ana sayfaya geri dön
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+
+        // Müşteri verilerini yükle
+        function loadCustomerData() {
+            // Fiş takip müşterilerini yükle
+            const fisTakipCustomers = JSON.parse(localStorage.getItem('fis-takip-customers') || '[]');
+            console.log('Fiş takip müşterileri:', fisTakipCustomers);
+            
+            // Her müşteri için tepsi verilerini al
+            allCustomers = fisTakipCustomers.map(customer => {
+                let tepsiData = {
+                    id: customer.id,
+                    name: customer.name,
+                    type: customer.type,
+                    date: customer.date
+                };
+
+                // Müşteri tipine göre tepsi verilerini al
+                if (customer.type === 'toptan') {
+                    // Toptan müşteri için giden tepsi verisi (net değer)
+                    const gidenTepsi = localStorage.getItem(`giden-tepsi_${customer.id}`) || '0';
+                    const gidenTepsiValue = parseInt(gidenTepsi) || 0;
+                    tepsiData.tepsiCount = gidenTepsiValue;
+                    tepsiData.tepsiType = 'GİDEN TEPSİ';
+                    
+                    console.log(`Toptan müşteri ${customer.name} (ID: ${customer.id}):`);
+                    console.log(`  - localStorage giden-tepsi: ${gidenTepsi}`);
+                    console.log(`  - Hesaplanan değer: ${gidenTepsiValue}`);
+                } else if (customer.type === 'kurumsal') {
+                    // Kurumsal müşteri için kalan tepsi verisi
+                    const kalanTepsi = localStorage.getItem(`kalan-tepsi_${customer.id}`) || '0';
+                    const kalanTepsiValue = parseInt(kalanTepsi) || 0;
+                    tepsiData.tepsiCount = kalanTepsiValue;
+                    tepsiData.tepsiType = 'KALAN TEPSİ';
+                    
+                    console.log(`Kurumsal müşteri ${customer.name} (ID: ${customer.id}):`);
+                    console.log(`  - localStorage kalan-tepsi: ${kalanTepsi}`);
+                    console.log(`  - Hesaplanan değer: ${kalanTepsiValue}`);
+                    
+                    // Debug: Tüm localStorage key'lerini kontrol et
+                    console.log(`  - Tüm localStorage key'leri:`);
+                    for (let i = 0; i < localStorage.length; i++) {
+                        const key = localStorage.key(i);
+                        if (key && key.includes(customer.id.toString())) {
+                            console.log(`    * ${key}: ${localStorage.getItem(key)}`);
+                        }
+                    }
+                }
+
+                return tepsiData;
+            });
+
+            console.log('İşlenmiş müşteri verileri:', allCustomers);
+            filteredCustomers = [...allCustomers];
+            displayCustomers();
+            updateSummary();
+        }
+
+        // Müşterileri görüntüle
+        function displayCustomers() {
+            const toptanCustomers = filteredCustomers.filter(c => c.type === 'toptan');
+            const kurumsalCustomers = filteredCustomers.filter(c => c.type === 'kurumsal');
+
+            // Toptan müşterileri listele
+            displayCustomerList('toptan-list', toptanCustomers, 'toptan-count');
+            
+            // Kurumsal müşterileri listele
+            displayCustomerList('kurumsal-list', kurumsalCustomers, 'kurumsal-count');
+        }
+
+        // Müşteri listesini görüntüle
+        function displayCustomerList(listId, customers, countId) {
+            const listElement = document.getElementById(listId);
+            const countElement = document.getElementById(countId);
+
+            if (customers.length === 0) {
+                listElement.innerHTML = `
+                    <div class="empty-list">
+                        <h3>📝 Henüz Müşteri Yok</h3>
+                        <p>Bu kategoride henüz müşteri eklenmemiş.</p>
+                    </div>
+                `;
+                countElement.textContent = '0 müşteri';
+                return;
+            }
+
+            // Sadece tepsi sayısı 0'dan büyük olan müşterileri say
+            const activeCustomers = customers.filter(c => c.tepsiCount > 0);
+            
+            if (activeCustomers.length === 0) {
+                listElement.innerHTML = `
+                    <div class="empty-list">
+                        <h3>📦 Henüz Tepsi Verisi Yok</h3>
+                        <p>Bu kategoride ${customers.length} müşteri var ama henüz tepsi girişi yapılmamış.</p>
+                        <p>Fiş takip sayfalarından tepsi verilerini girebilirsiniz.</p>
+                    </div>
+                `;
+                countElement.textContent = `0 aktif / ${customers.length} toplam müşteri`;
+                return;
+            }
+
+            countElement.textContent = `${activeCustomers.length} müşteri (${customers.length} toplam)`;
+
+            let html = '';
+            customers.forEach(customer => {
+                // Sadece tepsi sayısı 0'dan büyük olan müşterileri göster
+                if (customer.tepsiCount > 0) {
+                    const date = new Date(customer.date).toLocaleDateString('tr-TR');
+                    const trayClass = customer.type === 'toptan' ? 'toptan-tray' : 'kurumsal-tray';
+                    
+                    html += `
+                        <div class="customer-item" onclick="viewCustomerDetails('${customer.id}')">
+                            <div class="customer-info">
+                                <div class="customer-name">${customer.name}</div>
+                                <div class="customer-date">📅 ${date}</div>
+                            </div>
+                            <div class="tray-count ${trayClass}">
+                                ${customer.tepsiType}: ${customer.tepsiCount}
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            
+            listElement.innerHTML = html;
+        }
+
+        // Özet bilgileri güncelle
+        function updateSummary() {
+            const toptanCustomers = filteredCustomers.filter(c => c.type === 'toptan');
+            const kurumsalCustomers = filteredCustomers.filter(c => c.type === 'kurumsal');
+
+            // Sadece tepsi sayısı 0'dan büyük olan müşterileri say
+            const activeToptanCustomers = toptanCustomers.filter(c => c.tepsiCount > 0);
+            const activeKurumsalCustomers = kurumsalCustomers.filter(c => c.tepsiCount > 0);
+
+            const toplamToptan = toptanCustomers.reduce((sum, c) => sum + c.tepsiCount, 0);
+            const toplamKurumsal = kurumsalCustomers.reduce((sum, c) => sum + c.tepsiCount, 0);
+            const genelToplam = toplamToptan + toplamKurumsal;
+
+            document.getElementById('toplam-toptan').textContent = toplamToptan;
+            document.getElementById('toplam-kurumsal').textContent = toplamKurumsal;
+            document.getElementById('genel-toplam').textContent = genelToplam;
+
+            console.log(`Özet güncellendi:`);
+            console.log(`- Toptan müşteriler: ${activeToptanCustomers.length} aktif / ${toptanCustomers.length} toplam`);
+            console.log(`- Kurumsal müşteriler: ${activeKurumsalCustomers.length} aktif / ${kurumsalCustomers.length} toplam`);
+            console.log(`- Toplam tepsi: ${genelToplam}`);
+        }
+
+        // Müşteri detaylarını görüntüle
+        function viewCustomerDetails(customerId) {
+            const customer = allCustomers.find(c => c.id == customerId);
+            
+            if (customer) {
+                if (customer.type === 'toptan') {
+                    // Toptan müşteri için fis-takip.html'e yönlendir
+                    localStorage.setItem('selectedCustomerId', customer.id);
+                    localStorage.setItem('selectedCustomerName', customer.name);
+                    window.location.href = 'fis-takip.html';
+                } else if (customer.type === 'kurumsal') {
+                    // Kurumsal müşteri için kurumsal-fis-takip.html'e yönlendir
+                    localStorage.setItem('selectedCustomerId', customer.id);
+                    localStorage.setItem('selectedCustomerName', customer.name);
+                    window.location.href = 'kurumsal-fis-takip.html';
+                }
+            }
+        }
+
+        // Müşteri ara
+        function searchCustomers() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            if (!searchTerm.trim()) {
+                filteredCustomers = [...allCustomers];
+            } else {
+                filteredCustomers = allCustomers.filter(customer => 
+                    customer.name.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            displayCustomers();
+            updateSummary();
+        }
+
+        // Aramayı temizle
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            filteredCustomers = [...allCustomers];
+            displayCustomers();
+            updateSummary();
+        }
+
+        // Arama fonksiyonlarını kur
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    searchCustomers();
+                });
+                
+                // Enter tuşu ile arama
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        searchCustomers();
+                    }
+                });
+            }
+        }
+
+        // ESC tuşu ile arama temizle
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                clearSearch();
+                document.getElementById('searchInput').focus();
+            }
+        });
+
+        // WhatsApp'ta tepsi sayımını paylaş
+        function shareToWhatsApp() {
+            try {
+                // Tepsi verilerini hazırla
+                let tepsiRaporu = `📦 *TEPŞİ SAYISI RAPORU*\n`;
+                tepsiRaporu += `📅 ${new Date().toLocaleDateString('tr-TR')} ${new Date().toLocaleTimeString('tr-TR')}\n`;
+                tepsiRaporu += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+
+                // Toptan müşteriler
+                const toptanCustomers = filteredCustomers.filter(c => c.type === 'toptan' && c.tepsiCount > 0);
+                if (toptanCustomers.length > 0) {
+                    tepsiRaporu += `🏪 *TOPTAN MÜŞTERİLER (GİDEN TEPSİ)*\n`;
+                    toptanCustomers.forEach(customer => {
+                        const date = new Date(customer.date).toLocaleDateString('tr-TR');
+                        tepsiRaporu += `• ${customer.name}: ${customer.tepsiCount} tepsi (${date})\n`;
+                    });
+                    tepsiRaporu += `\n`;
+                }
+
+                // Kurumsal müşteriler
+                const kurumsalCustomers = filteredCustomers.filter(c => c.type === 'kurumsal' && c.tepsiCount > 0);
+                if (kurumsalCustomers.length > 0) {
+                    tepsiRaporu += `🏢 *KURUMSAL MÜŞTERİLER (KALAN TEPSİ)*\n`;
+                    kurumsalCustomers.forEach(customer => {
+                        const date = new Date(customer.date).toLocaleDateString('tr-TR');
+                        tepsiRaporu += `• ${customer.name}: ${customer.tepsiCount} tepsi (${date})\n`;
+                    });
+                    tepsiRaporu += `\n`;
+                }
+
+                // Özet bilgileri
+                const toplamToptan = toptanCustomers.reduce((sum, c) => sum + c.tepsiCount, 0);
+                const toplamKurumsal = kurumsalCustomers.reduce((sum, c) => sum + c.tepsiCount, 0);
+                const genelToplam = toplamToptan + toplamKurumsal;
+
+                tepsiRaporu += `📊 *ÖZET*\n`;
+                tepsiRaporu += `• Toplam Toptan: ${toplamToptan} tepsi\n`;
+                tepsiRaporu += `• Toplam Kurumsal: ${toplamKurumsal} tepsi\n`;
+                tepsiRaporu += `• Genel Toplam: ${genelToplam} tepsi\n\n`;
+
+                tepsiRaporu += `🚚 *Şoför Notu:* Yukarıdaki müşterilerde bulunan tepsi sayılarını kontrol edin ve gerekirse toplayın.\n`;
+                tepsiRaporu += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+                tepsiRaporu += `📱 *Muhaseben Sistemi* tarafından oluşturuldu`;
+
+                // WhatsApp paylaşım linki oluştur
+                const encodedMessage = encodeURIComponent(tepsiRaporu);
+                const whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
+
+                // Yeni sekmede WhatsApp'ı aç
+                window.open(whatsappUrl, '_blank');
+
+                // Başarı mesajı göster
+                alert('Tepsi raporu WhatsApp\'ta paylaşıma hazır! 📱');
+
+            } catch (error) {
+                console.error('WhatsApp paylaşım hatası:', error);
+                alert('WhatsApp paylaşımında hata oluştu. Lütfen tekrar deneyin.');
+            }
+        }
+
+        // JPG rapor oluştur ve indir
+        function generateJPGReport() {
+            try {
+                // Rapor için özel div oluştur
+                const reportDiv = document.createElement('div');
+                reportDiv.id = 'tepsiReport';
+                reportDiv.style.cssText = `
+                    position: fixed;
+                    top: -9999px;
+                    left: -9999px;
+                    width: 800px;
+                    background: white;
+                    padding: 40px;
+                    font-family: 'Arial', sans-serif;
+                    color: #333;
+                    border-radius: 20px;
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                `;
+
+                // Rapor başlığı
+                reportDiv.innerHTML = `
+                    <div style="text-align: center; margin-bottom: 30px; border-bottom: 3px solid #667eea; padding-bottom: 20px;">
+                        <h1 style="color: #667eea; font-size: 36px; margin: 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.1);">
+                            📦 TEPŞİ SAYISI RAPORU
+                        </h1>
+                        <p style="font-size: 18px; color: #666; margin: 10px 0 0 0;">
+                            📅 ${new Date().toLocaleDateString('tr-TR')} ${new Date().toLocaleTimeString('tr-TR')}
+                        </p>
+                    </div>
+                `;
+
+                // Toptan müşteriler
+                const toptanCustomers = filteredCustomers.filter(c => c.type === 'toptan' && c.tepsiCount > 0);
+                if (toptanCustomers.length > 0) {
+                    reportDiv.innerHTML += `
+                        <div style="margin-bottom: 25px;">
+                            <h2 style="color: #4CAF50; font-size: 24px; margin-bottom: 15px; border-left: 5px solid #4CAF50; padding-left: 15px;">
+                                🏪 TOPTAN MÜŞTERİLER (GİDEN TEPSİ)
+                            </h2>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
+                    `;
+                    
+                    toptanCustomers.forEach(customer => {
+                        const date = new Date(customer.date).toLocaleDateString('tr-TR');
+                        reportDiv.innerHTML += `
+                            <div style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 20px; border-radius: 15px; border-left: 5px solid #4CAF50;">
+                                <div style="font-size: 20px; font-weight: bold; color: #2c3e50; margin-bottom: 8px;">
+                                    ${customer.name}
+                                </div>
+                                <div style="font-size: 28px; font-weight: bold; color: #4CAF50; margin-bottom: 5px;">
+                                    ${customer.tepsiCount} TEPŞİ
+                                </div>
+                                <div style="font-size: 14px; color: #666;">
+                                    📅 ${date}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    reportDiv.innerHTML += `</div></div>`;
+                }
+
+                // Kurumsal müşteriler
+                const kurumsalCustomers = filteredCustomers.filter(c => c.type === 'kurumsal' && c.tepsiCount > 0);
+                if (kurumsalCustomers.length > 0) {
+                    reportDiv.innerHTML += `
+                        <div style="margin-bottom: 25px;">
+                            <h2 style="color: #2196F3; font-size: 24px; margin-bottom: 15px; border-left: 5px solid #2196F3; padding-left: 15px;">
+                                🏢 KURUMSAL MÜŞTERİLER (KALAN TEPSİ)
+                            </h2>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
+                    `;
+                    
+                    kurumsalCustomers.forEach(customer => {
+                        const date = new Date(customer.date).toLocaleDateString('tr-TR');
+                        reportDiv.innerHTML += `
+                            <div style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 20px; border-radius: 15px; border-left: 5px solid #2196F3;">
+                                <div style="font-size: 20px; font-weight: bold; color: #2c3e50; margin-bottom: 8px;">
+                                    ${customer.name}
+                                </div>
+                                <div style="font-size: 28px; font-weight: bold; color: #2196F3; margin-bottom: 5px;">
+                                    ${customer.tepsiCount} TEPŞİ
+                                </div>
+                                <div style="font-size: 14px; color: #666;">
+                                    📅 ${date}
+                                </div>
+                            </div>
+                            </div>
+                        `;
+                    });
+                    
+                    reportDiv.innerHTML += `</div></div>`;
+                }
+
+                // Özet bilgileri
+                const toplamToptan = toptanCustomers.reduce((sum, c) => sum + c.tepsiCount, 0);
+                const toplamKurumsal = kurumsalCustomers.reduce((sum, c) => sum + c.tepsiCount, 0);
+                const genelToplam = toplamToptan + toplamKurumsal;
+
+                reportDiv.innerHTML += `
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; border-radius: 20px; text-align: center; margin-bottom: 25px;">
+                        <h2 style="font-size: 28px; margin: 0 0 20px 0;">📊 ÖZET BİLGİLER</h2>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+                            <div>
+                                <div style="font-size: 16px; margin-bottom: 5px;">🏪 TOPLAM TOPTAN</div>
+                                <div style="font-size: 32px; font-weight: bold;">${toplamToptan}</div>
+                                <div style="font-size: 14px;">tepsi</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 16px; margin-bottom: 5px;">🏢 TOPLAM KURUMSAL</div>
+                                <div style="font-size: 32px; font-weight: bold;">${toplamKurumsal}</div>
+                                <div style="font-size: 14px;">tepsi</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 16px; margin-bottom: 5px;">📦 GENEL TOPLAM</div>
+                                <div style="font-size: 32px; font-weight: bold;">${genelToplam}</div>
+                                <div style="font-size: 14px;">tepsi</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                // Şoför notu
+                reportDiv.innerHTML += `
+                    <div style="background: #fff3cd; border: 2px solid #ffc107; border-radius: 15px; padding: 20px; text-align: center;">
+                        <h3 style="color: #856404; font-size: 20px; margin: 0 0 15px 0;">🚚 ŞOFÖR NOTU</h3>
+                        <p style="color: #856404; font-size: 16px; margin: 0; line-height: 1.5;">
+                            Yukarıdaki müşterilerde bulunan tepsi sayılarını kontrol edin ve gerekirse toplayın.
+                        </p>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 20px; padding-top: 20px; border-top: 2px solid #eee;">
+                        <p style="color: #666; font-size: 14px; margin: 0;">
+                            📱 Muhaseben Sistemi tarafından oluşturuldu
+                        </p>
+                    </div>
+                `;
+
+                // Rapor div'ini sayfaya ekle
+                document.body.appendChild(reportDiv);
+
+                // HTML2Canvas ile JPG oluştur
+                html2canvas(reportDiv, {
+                    scale: 2,
+                    backgroundColor: '#ffffff',
+                    width: 800,
+                    height: reportDiv.scrollHeight,
+                    useCORS: true,
+                    allowTaint: true
+                }).then(canvas => {
+                    // JPG olarak indir
+                    const link = document.createElement('a');
+                    link.download = `tepsi-raporu-${new Date().toLocaleDateString('tr-TR').replace(/\./g, '-')}.jpg`;
+                    link.href = canvas.toDataURL('image/jpeg', 0.9);
+                    link.click();
+
+                    // Rapor div'ini kaldır
+                    document.body.removeChild(reportDiv);
+
+                    // Başarı mesajı göster
+                    alert('JPG rapor başarıyla oluşturuldu ve indirildi! 📸');
+                });
+
+            } catch (error) {
+                console.error('JPG rapor oluşturma hatası:', error);
+                alert('JPG rapor oluşturulurken hata oluştu. Lütfen tekrar deneyin.');
+            }
+        }
+
+        // Tüm tepsi verilerini localStorage'dan temizle
+        function clearAllTepsiData() {
+            if (confirm('Tüm müşterilerin tepsi verilerini silmek istediğinizden emin misiniz? Bu işlem geri alınamaz!')) {
+                try {
+                    const fisTakipCustomers = JSON.parse(localStorage.getItem('fis-takip-customers') || '[]');
+                    
+                    // Her müşteri için tepsi verilerini temizle
+                    fisTakipCustomers.forEach(customer => {
+                        if (customer.type === 'toptan') {
+                            localStorage.removeItem(`giden-tepsi_${customer.id}`);
+                            localStorage.removeItem(`gelen-tepsi_${customer.id}`);
+                            console.log(`Toptan müşteri ${customer.name} tepsi verileri temizlendi`);
+                        } else if (customer.type === 'kurumsal') {
+                            localStorage.removeItem(`kalan-tepsi_${customer.id}`);
+                            localStorage.removeItem(`gelen-tepsi_${customer.id}`);
+                            console.log(`Kurumsal müşteri ${customer.name} tepsi verileri temizlendi`);
+                        }
+                    });
+                    
+                    alert('Tüm tepsi verileri başarıyla temizlendi!');
+                    
+                    // Sayfayı yenile
+                    loadCustomerData();
+                } catch (error) {
+                    console.error('Tepsi verileri temizlenirken hata oluştu:', error);
+                    alert('Tepsi verileri temizlenirken hata oluştu!');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

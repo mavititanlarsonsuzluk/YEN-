@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muhaseben - Admin Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .nav-brand i {
+            font-size: 2rem;
+            color: #e74c3c;
+        }
+
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .user-role {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .logout-btn {
+            background: rgba(231, 76, 60, 0.2);
+            border: 1px solid #e74c3c;
+            color: #e74c3c;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .main-content {
+            margin-top: 80px;
+            padding: 30px;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .welcome-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .welcome-title {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            font-weight: 300;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            text-align: center;
+            border-left: 5px solid #3498db;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+
+        .stat-description {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .action-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            border-color: #3498db;
+        }
+
+        .action-icon {
+            font-size: 3rem;
+            color: #3498db;
+            margin-bottom: 20px;
+        }
+
+        .action-title {
+            font-size: 1.3rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .action-description {
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .action-btn {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .action-btn.primary {
+            background: #3498db;
+        }
+
+        .action-btn.success {
+            background: #27ae60;
+        }
+
+        .action-btn.warning {
+            background: #f39c12;
+        }
+
+        .action-btn.danger {
+            background: #e74c3c;
+        }
+
+        .recent-activity {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .recent-activity h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        .activity-icon.login {
+            background: #27ae60;
+        }
+
+        .activity-icon.user {
+            background: #3498db;
+        }
+
+        .activity-icon.system {
+            background: #f39c12;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .activity-time {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .nav-content {
+                padding: 15px 20px;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .welcome-title {
+                font-size: 2rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-content">
+            <div class="nav-brand">
+                <i class="fas fa-chart-line"></i>
+                <span>Muhaseben Admin</span>
+            </div>
+            <div class="nav-user">
+                <div class="user-info">
+                    <div class="user-name" id="userName">Admin</div>
+                    <div class="user-role">Sistem Yöneticisi</div>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Çıkış
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h1 class="welcome-title">Admin Dashboard'a Hoş Geldiniz</h1>
+            <p class="welcome-subtitle">Muhaseben sistem yönetimi ve kullanıcı takibi</p>
+        </div>
+
+        <!-- Alert Container -->
+        <div id="alertContainer"></div>
+
+        <!-- Statistics Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Toplam Kullanıcı</h3>
+                <div class="stat-value" id="totalUsers">0</div>
+                <div class="stat-description">Sistemde kayıtlı kullanıcı sayısı</div>
+            </div>
+            <div class="stat-card">
+                <h3>Aktif Oturum</h3>
+                <div class="stat-value" id="activeSessions">0</div>
+                <div class="stat-description">Şu anda aktif oturum sayısı</div>
+            </div>
+            <div class="stat-card">
+                <h3>Toplam İşlem</h3>
+                <div class="stat-value" id="totalTransactions">0</div>
+                <div class="stat-description">Bugün yapılan işlem sayısı</div>
+            </div>
+            <div class="stat-card">
+                <h3>Sistem Durumu</h3>
+                <div class="stat-value" id="systemStatus">Aktif</div>
+                <div class="stat-description">Genel sistem durumu</div>
+            </div>
+        </div>
+
+        <!-- Actions Grid -->
+        <div class="actions-grid">
+            <div class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3 class="action-title">Kullanıcı Yönetimi</h3>
+                <p class="action-description">Kullanıcı hesaplarını görüntüle, düzenle ve yönet</p>
+                <a href="#" class="action-btn primary" onclick="manageUsers()">
+                    <i class="fas fa-cog"></i> Yönet
+                </a>
+            </div>
+
+            <div class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-ticket-alt"></i>
+                </div>
+                <h3 class="action-title">Destek Talepleri</h3>
+                <p class="action-description">Kullanıcı destek taleplerini görüntüle ve yanıtla</p>
+                <a href="#" class="action-btn success" onclick="manageTickets()">
+                    <i class="fas fa-eye"></i> Görüntüle
+                </a>
+            </div>
+
+            <div class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-database"></i>
+                </div>
+                <h3 class="action-title">Veri Yönetimi</h3>
+                <p class="action-description">Sistem verilerini yedekle ve geri yükle</p>
+                <a href="#" class="action-btn warning" onclick="dataManagement()">
+                    <i class="fas fa-download"></i> Yönet
+                </a>
+            </div>
+
+            <div class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-box"></i>
+                </div>
+                <h3 class="action-title">Paket Yönetimi</h3>
+                <p class="action-description">Kullanıcı paketlerini ve abonelikleri yönet</p>
+                <a href="#" class="action-btn" onclick="packageManagement()">
+                    <i class="fas fa-edit"></i> Düzenle
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="recent-activity">
+            <h2>Son Aktiviteler</h2>
+            <div id="activityList">
+                <div class="activity-item">
+                    <div class="activity-icon login">
+                        <i class="fas fa-sign-in-alt"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">Admin girişi yapıldı</div>
+                        <div class="activity-time">Şimdi</div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon system">
+                        <i class="fas fa-cog"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">Sistem başlatıldı</div>
+                        <div class="activity-time">Bugün 09:00</div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon user">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">Yeni kullanıcı kaydı</div>
+                        <div class="activity-time">Dün 15:30</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sayfa yüklendiğinde çalışacak fonksiyonlar
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            loadUserInfo();
+            loadDashboardData();
+        });
+
+        // Yetki kontrolü
+        function checkAuth() {
+            const token = localStorage.getItem('access_token');
+            const isAdmin = localStorage.getItem('is_admin');
+            
+            if (!token || isAdmin !== 'true') {
+                showAlert('Yetkisiz erişim! Admin girişi yapmanız gerekiyor.', 'error');
+                setTimeout(() => {
+                    window.location.href = 'admin-login.html';
+                }, 2000);
+                return;
+            }
+        }
+
+        // Kullanıcı bilgilerini yükle
+        function loadUserInfo() {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (user.username) {
+                document.getElementById('userName').textContent = user.username;
+            }
+        }
+
+        // Dashboard verilerini yükle
+        function loadDashboardData() {
+            // Örnek veriler - gerçek uygulamada API'den çekilecek
+            document.getElementById('totalUsers').textContent = '24';
+            document.getElementById('activeSessions').textContent = '8';
+            document.getElementById('totalTransactions').textContent = '156';
+            document.getElementById('systemStatus').textContent = 'Aktif';
+        }
+
+        // Kullanıcı yönetimi
+        function manageUsers() {
+            showAlert('Kullanıcı yönetimi özelliği yakında eklenecek!', 'success');
+        }
+
+        // Destek talepleri
+        function manageTickets() {
+            showAlert('Destek talepleri özelliği yakında eklenecek!', 'success');
+        }
+
+        // Veri yönetimi
+        function dataManagement() {
+            showAlert('Veri yönetimi özelliği yakında eklenecek!', 'success');
+        }
+
+        // Paket yönetimi
+        function packageManagement() {
+            showAlert('Paket yönetimi özelliği yakında eklenecek!', 'success');
+        }
+
+        // Çıkış yap
+        function logout() {
+            if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
+                localStorage.removeItem('access_token');
+                localStorage.removeItem('user');
+                localStorage.removeItem('is_admin');
+                
+                showAlert('Başarıyla çıkış yapıldı!', 'success');
+                
+                setTimeout(() => {
+                    window.location.href = 'admin-login.html';
+                }, 1500);
+            }
+        }
+
+        // Alert gösterme
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alert.style.display = 'block';
+            
+            alertContainer.innerHTML = '';
+            alertContainer.appendChild(alert);
+            
+            // 5 saniye sonra kaldır
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        // Sayfa yenileme
+        function refreshPage() {
+            location.reload();
+        }
+
+        // Otomatik yenileme (her 5 dakikada bir)
+        setInterval(refreshPage, 300000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cari Borç Tedarikçi Listesi</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .back-button:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .search-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px solid #e9ecef;
+        }
+
+        .search-section h3 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 1.3em;
+        }
+
+        .search-inputs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: #667eea;
+        }
+
+        .search-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-btn, .clear-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .clear-btn {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+
+        .clear-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.3);
+        }
+
+        .cari-list {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .cari-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .cari-item:last-child {
+            border-bottom: none;
+        }
+
+        .cari-item:hover {
+            background: #f8f9fa;
+            transform: translateX(5px);
+        }
+
+        .cari-info {
+            flex: 1;
+        }
+
+        .cari-name {
+            font-size: 1.4em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .cari-date {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .cari-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .view-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+
+        .view-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+
+        .delete-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.3);
+        }
+
+        .no-cari {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .no-cari h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .no-cari p {
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
+        .add-cari-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .add-cari-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .search-inputs {
+                flex-direction: column;
+            }
+            
+            .search-input {
+                min-width: auto;
+            }
+            
+            .cari-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .cari-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-button" onclick="goBack()">🏠 Ana Menü</button>
+            <h1>📋 CARİ BORÇ TEDARİKÇİ LİSTESİ</h1>
+            <p>Açtığınız tüm cari borç tedarikçilerini görüntüleyin</p>
+        </div>
+
+        <div class="content">
+            <!-- Arama Bölümü -->
+            <div class="search-section">
+                <h3>🔍 Cari Arama</h3>
+                <div class="search-inputs">
+                    <input type="text" id="searchCari" placeholder="Cari ismi ile ara..." class="search-input">
+                    <input type="date" id="searchDate" placeholder="Tarih ile ara..." class="search-input">
+                </div>
+                <div class="search-buttons">
+                    <button class="search-btn" onclick="searchCaris()">🔍 Ara</button>
+                    <button class="clear-btn" onclick="clearSearch()">🗑️ Temizle</button>
+                </div>
+            </div>
+
+            <!-- Cari Listesi -->
+            <div class="cari-list" id="cariList">
+                <!-- Cari'ler JavaScript ile yüklenecek -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allCaris = [];
+        let filteredCaris = [];
+
+        // Sayfa yüklendiğinde PostgreSQL'den veri yükle
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('=== CARİ BORÇ LİSTESİ SAYFASI YÜKLENDİ - PostgreSQL ENTEGRASYONU ===');
+            
+            try {
+                await loadCaris();
+                console.log('✅ PostgreSQL entegrasyonu tamamlandı');
+            } catch (error) {
+                console.error('❌ PostgreSQL entegrasyonu hatası:', error);
+            }
+        });
+
+        // Ana sayfaya geri dön
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+
+        // Cari'leri PostgreSQL'den yükle
+        async function loadCaris() {
+            try {
+                console.log('PostgreSQL\'den cari borç listesi yükleniyor...');
+                
+                const response = await fetch('http://127.0.0.1:8000/api/cari-musteriler/');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const customers = await response.json();
+                console.log('PostgreSQL\'den yüklenen cari müşteri sayısı:', customers.length);
+                
+                // Sadece 'cari' tipindeki müşterileri filtrele (zaten backend'de filtreleniyor ama güvenlik için)
+                allCaris = customers.filter(customer => customer.type === 'cari');
+                filteredCaris = [...allCaris];
+                
+                displayCaris();
+                console.log('✅ PostgreSQL\'den cari borç listesi yüklendi');
+                
+            } catch (error) {
+                console.error('PostgreSQL\'den cari borç listesi yükleme hatası:', error);
+                alert('Cari borç listesi yüklenirken hata oluştu: ' + error.message);
+                
+                // Hata durumunda boş liste göster
+                allCaris = [];
+                filteredCaris = [];
+                displayCaris();
+            }
+        }
+
+        // Cari'leri görüntüle
+        function displayCaris() {
+            const cariList = document.getElementById('cariList');
+            
+            if (filteredCaris.length === 0) {
+                cariList.innerHTML = `
+                    <div class="no-cari">
+                        <h3>📝 Henüz Cari Eklenmemiş</h3>
+                        <p>Henüz hiç cari borç tedarikçisi eklenmemiş. İlk cari'yi eklemek için aşağıdaki butona tıklayın.</p>
+                        <a href="index.html" class="add-cari-btn">➕ Cari Ekle</a>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            filteredCaris.forEach((cari, index) => {
+                const date = new Date(cari.date).toLocaleDateString('tr-TR');
+                html += `
+                    <div class="cari-item" onclick="viewCariDetails('${cari.id}')">
+                        <div class="cari-info">
+                            <div class="cari-name">${cari.name}</div>
+                            <div class="cari-date">📅 Eklenme Tarihi: ${date}</div>
+                        </div>
+                        <div class="cari-actions">
+                            <button class="action-btn view-btn" onclick="event.stopPropagation(); viewCariDetails('${cari.id}')">
+                                👁️ Görüntüle
+                            </button>
+                            <button class="action-btn delete-btn" onclick="event.stopPropagation(); deleteCari('${cari.id}')">
+                                🗑️ Sil
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            cariList.innerHTML = html;
+        }
+
+        // Cari arama
+        function searchCaris() {
+            const searchTerm = document.getElementById('searchCari').value.toLowerCase();
+            const searchDate = document.getElementById('searchDate').value;
+            
+            filteredCaris = allCaris.filter(cari => {
+                const nameMatch = cari.name.toLowerCase().includes(searchTerm);
+                const dateMatch = !searchDate || cari.date.startsWith(searchDate);
+                
+                return nameMatch && dateMatch;
+            });
+            
+            displayCaris();
+        }
+
+        // Arama temizle
+        function clearSearch() {
+            document.getElementById('searchCari').value = '';
+            document.getElementById('searchDate').value = '';
+            filteredCaris = [...allCaris];
+            displayCaris();
+        }
+
+        // Cari detaylarını görüntüle
+        function viewCariDetails(cariId) {
+            const cari = allCaris.find(c => c.id == cariId);
+            if (cari) {
+                // Cari ismini localStorage'a kaydet ve cari borç sayfasına yönlendir
+                localStorage.setItem('selectedCariName', cari.name);
+                window.location.href = 'cari-borç.html';
+            }
+        }
+
+        // Cari sil - PostgreSQL API kullanarak
+        async function deleteCari(cariId) {
+            try {
+                // Önce cari adını almak için listeden bul
+                const cari = allCaris.find(c => c.id == cariId);
+                if (!cari) {
+                    alert('Cari bulunamadı!');
+                    return;
+                }
+                
+                if (confirm(`"${cari.name}" cari\'sini PostgreSQL'den silmek istediğinizden emin misiniz?`)) {
+                    const response = await fetch(`http://127.0.0.1:8000/api/cari-musteriler/${cariId}`, {
+                        method: 'DELETE'
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    console.log('Cari PostgreSQL\'den silindi:', result);
+                    
+                    alert(result.message);
+                    await loadCaris(); // Listeyi yenile
+                }
+            } catch (error) {
+                console.error('Cari silme hatası:', error);
+                alert('Cari PostgreSQL\'den silinirken hata oluştu: ' + error.message);
+            }
+        }
+
+        // ESC tuşu ile arama temizle
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                clearSearch();
+            }
+        });
+    </script>
+</body>
+</html>

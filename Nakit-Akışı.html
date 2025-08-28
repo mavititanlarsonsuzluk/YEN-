@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nakit Akışı Takip Sistemi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            text-align: center;
+            border-left: 5px solid #3498db;
+        }
+
+        .summary-card h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .summary-card .amount {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #27ae60;
+        }
+
+        .summary-card .amount.negative {
+            color: #e74c3c;
+        }
+
+        .controls {
+            padding: 30px;
+            background: white;
+            border-bottom: 1px solid #eee;
+        }
+
+        .control-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .form-group input, .form-group select {
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        }
+
+        .cash-flow-table {
+            padding: 30px;
+            overflow-x: auto;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .cash-in {
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .cash-out {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+        
+        /* Çıkış işlemlerinin satırlarını koyu kırmızı yap */
+        tr.cash-out-row {
+            background-color: #ffebee !important;
+            border-left: 4px solid #d32f2f;
+        }
+        
+        tr.cash-out-row:hover {
+            background-color: #ffcdd2 !important;
+        }
+        
+        /* Çıkış işlemlerinin hücrelerini de koyu kırmızı yap */
+        tr.cash-out-row td {
+            color: #d32f2f;
+            font-weight: 600;
+        }
+        
+        tr.cash-out-row td.cash-out {
+            color: #d32f2f;
+            font-weight: bold;
+        }
+        
+        .check-transferred {
+            color: #f39c12;
+            font-weight: 600;
+        }
+
+        .balance {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .date-header {
+            background: #34495e;
+            color: white;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .control-group {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .home-button {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 35px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1000;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .home-button:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.6);
+        }
+
+        .home-button:active {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .home-button:hover {
+            animation: pulse 2s infinite;
+        }
+
+        /* Responsive tasarım */
+        @media (max-width: 768px) {
+            .home-button {
+                top: 15px;
+                right: 15px;
+                padding: 15px 25px;
+                font-size: 16px;
+                border-radius: 25px;
+            }
+            
+            .home-button span:first-child {
+                font-size: 16px;
+            }
+        }
+
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="home-button">
+                <span style="font-size: 18px;">🏠</span>
+                <span>ANA MENÜ</span>
+            </a>
+            <h1>💰 Nakit Akışı Takip Sistemi</h1>
+            <p>31 Günlük Nakit Akışı ve Finansal Durum Takibi</p>
+        </div>
+
+        <div class="summary-cards">
+            <div class="summary-card">
+                <h3>TOPLAM VARLIKLAR</h3>
+                <div class="amount" id="totalAssets">₺0.00</div>
+            </div>
+            <div class="summary-card">
+                <h3>Nakit Kasa Bakiyesi</h3>
+                <div class="amount" id="cashRegisterBalance">₺0.00</div>
+            </div>
+            <div class="summary-card">
+                <h3>Banka Bakiyesi</h3>
+                <div class="amount" id="bankBalance">₺0.00</div>
+            </div>
+            <div class="summary-card">
+                <h3>Toplam Çek Tutarı</h3>
+                <div class="amount" id="totalChecks">₺0.00</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <div class="form-group">
+                    <label for="transactionDate">Tarih</label>
+                    <input type="date" id="transactionDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="transactionType">İşlem Türü</label>
+                    <select id="transactionType" required>
+                        <option value="">Seçiniz</option>
+                        <option value="cash-in">Nakit Girişi</option>
+                        <option value="cash-out">Nakit Çıkışı</option>
+                        <option value="bank-deposit">Banka Giriş (POS/Havale)</option>
+                        <option value="bank-withdrawal">Banka Çıkış</option>
+                        <option value="check-received">Çek Alındı</option>
+                        <option value="check-cashed">Çek Tahsil Edildi</option>
+                        <option value="check-transferred">Çek Devredildi</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="amount">Tutar (₺)</label>
+                    <input type="text" id="amount" placeholder="0,00" required>
+                </div>
+                <div class="form-group">
+                    <label for="description">Açıklama</label>
+                    <input type="text" id="description" placeholder="İşlem açıklaması" required>
+                </div>
+            </div>
+            <div class="control-group">
+                <button class="btn btn-success" onclick="addTransaction()">İşlem Ekle</button>
+                <button class="btn btn-warning" onclick="resetData()">Verileri Sıfırla</button>
+                <button class="btn btn-info" onclick="printData()">🖨️ Yazdır</button>
+            </div>
+        </div>
+
+        <div class="cash-flow-table">
+            <div class="table-container">
+                <table id="cashFlowTable">
+                    <thead>
+                        <tr>
+                            <th>Tarih</th>
+                            <th>İşlem Türü</th>
+                            <th>Açıklama</th>
+                            <th>Giriş (₺)</th>
+                            <th>Çıkış (₺)</th>
+                            <th>Nakit Kasa</th>
+                            <th>Banka</th>
+                            <th>Ödeme Planı</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cashFlowBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEditModal()">&times;</span>
+            <h2>İşlemi Düzenle</h2>
+            <div class="control-group">
+                <div class="form-group">
+                    <label for="editDate">Tarih</label>
+                    <input type="date" id="editDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="editType">İşlem Türü</label>
+                    <select id="editType" required>
+                        <option value="cash-in">Nakit Girişi</option>
+                        <option value="cash-out">Nakit Çıkışı</option>
+                        <option value="bank-deposit">Banka Giriş (POS/Havale)</option>
+                        <option value="bank-withdrawal">Banka Çıkış</option>
+                        <option value="check-received">Çek Alındı</option>
+                        <option value="check-cashed">Çek Tahsil Edildi</option>
+                        <option value="check-transferred">Çek Devredildi</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editAmount">Tutar (₺)</label>
+                    <input type="text" id="editAmount" placeholder="0,00" required>
+                </div>
+                <div class="form-group">
+                    <label for="editDescription">Açıklama</label>
+                    <input type="text" id="editDescription" required>
+                </div>
+            </div>
+            <div class="control-group">
+                <button class="btn btn-success" onclick="saveEdit()">Kaydet</button>
+                <button class="btn" onclick="closeEditModal()">İptal</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global değişkenler
+        let transactions = [];
+        let currentEditIndex = -1;
+        
+        console.log('Script yüklendi, transactions array tanımlandı:', transactions);
+        console.log('Transactions array tipi:', typeof transactions);
+        console.log('Transactions array uzunluğu:', transactions.length);
+
+        // Initialize with current date
+        document.getElementById('transactionDate').valueAsDate = new Date();
+        
+        // Binlik ayraç fonksiyonları
+        function formatNumber(input) {
+            // Sadece rakam ve virgül bırak
+            let value = input.value.replace(/[^\d,]/g, '');
+            
+            // Virgülü nokta ile değiştir (JavaScript için)
+            value = value.replace(',', '.');
+            
+            // Sayıya çevir
+            let number = parseFloat(value) || 0;
+            
+            // Binlik ayraç ekle (her zaman 2 ondalık basamak)
+            let formatted = number.toLocaleString('tr-TR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            
+            // Input'a yaz
+            input.value = formatted;
+        }
+        
+        function parseFormattedNumber(formattedValue) {
+            // Binlik ayraçları kaldır ve virgülü nokta ile değiştir
+            return parseFloat(formattedValue.replace(/\./g, '').replace(',', '.')) || 0;
+        }
+        
+        // Input event listener'ları ekle
+        document.addEventListener('DOMContentLoaded', function() {
+            const amountInput = document.getElementById('amount');
+            const editAmountInput = document.getElementById('editAmount');
+            
+            if (amountInput) {
+                amountInput.addEventListener('blur', function() {
+                    formatNumber(this);
+                });
+                
+                amountInput.addEventListener('input', function() {
+                    // Sadece rakam ve virgül girişine izin ver
+                    let value = this.value.replace(/[^\d,]/g, '');
+                    
+                    // Virgülü nokta ile değiştir
+                    value = value.replace(',', '.');
+                    
+                    // Sayıya çevir
+                    let number = parseFloat(value) || 0;
+                    
+                    // Binlik ayraç ekle
+                    let formatted = number.toLocaleString('tr-TR', {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 2
+                    });
+                    
+                    // Input'a yaz
+                    this.value = formatted;
+                });
+            }
+            
+            if (editAmountInput) {
+                editAmountInput.addEventListener('blur', function() {
+                    formatNumber(this);
+                });
+                
+                editAmountInput.addEventListener('input', function() {
+                    // Sadece rakam ve virgül girişine izin ver
+                    let value = this.value.replace(/[^\d,]/g, '');
+                    
+                    // Virgülü nokta ile değiştir
+                    value = value.replace(',', '.');
+                    
+                    // Sayıya çevir
+                    let number = parseFloat(value) || 0;
+                    
+                    // Binlik ayraç ekle
+                    let formatted = number.toLocaleString('tr-TR', {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 2
+                    });
+                    
+                    // Input'a yaz
+                    this.value = formatted;
+                });
+            }
+        });
+
+        // Load data from localStorage
+        function loadData() {
+            console.log('loadData fonksiyonu çağrıldı');
+            
+            const saved = localStorage.getItem('cashFlowData');
+            console.log('LocalStorage\'dan yüklenen veri:', saved);
+            
+            if (saved) {
+                try {
+                    transactions = JSON.parse(saved);
+                    console.log('Transactions array yüklendi:', transactions);
+                    console.log('Transactions array uzunluğu:', transactions.length);
+                    console.log('Transactions array tipi:', typeof transactions);
+                    console.log('Transactions array Array.isArray:', Array.isArray(transactions));
+                    
+                    // Tabloyu ve özet kartları güncelle
+                    updateTable();
+                    updateSummaryCards();
+                } catch (error) {
+                    console.error('JSON parse hatası:', error);
+                    transactions = [];
+                }
+            } else {
+                console.log('LocalStorage\'da veri bulunamadı, boş array kullanılıyor');
+                transactions = [];
+            }
+            
+            console.log('loadData sonrası transactions array:', transactions);
+            console.log('loadData sonrası transactions array uzunluğu:', transactions.length);
+            
+            // Storage event listener ekle (diğer sayfalardan gelen değişiklikleri dinle)
+            setupStorageListener();
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            console.log('saveData fonksiyonu çağrıldı');
+            console.log('Kaydedilecek transactions array:', transactions);
+            console.log('Kaydedilecek transactions array uzunluğu:', transactions.length);
+            
+            localStorage.setItem('cashFlowData', JSON.stringify(transactions));
+            
+            console.log('LocalStorage\'a kaydedildi');
+            
+            // Diğer sayfalara veri değişikliği bildir
+            syncDataWithOtherPages();
+        }
+
+        // Add new transaction
+        function addTransaction() {
+            console.log('addTransaction fonksiyonu çağrıldı');
+            
+            const date = document.getElementById('transactionDate').value;
+            const type = document.getElementById('transactionType').value;
+            const amount = parseFormattedNumber(document.getElementById('amount').value);
+            const description = document.getElementById('description').value;
+
+            console.log('Form değerleri:', { date, type, amount, description });
+
+            if (!date || !type || !amount || !description) {
+                alert('Lütfen tüm alanları doldurunuz!');
+                return;
+            }
+
+            if (amount <= 0) {
+                alert('Tutar 0\'dan büyük olmalıdır!');
+                return;
+            }
+
+            if (type === '') {
+                alert('Lütfen işlem türünü seçiniz!');
+                return;
+            }
+
+            const transaction = {
+                id: Date.now(),
+                date: date,
+                type: type,
+                amount: amount,
+                description: description
+            };
+
+            console.log('Yeni işlem:', transaction);
+
+            transactions.push(transaction);
+            transactions.sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            console.log('Güncellenmiş transactions array:', transactions);
+            console.log('Transactions array uzunluğu:', transactions.length);
+            console.log('Transactions array tipi:', typeof transactions);
+            console.log('Transactions array JSON string:', JSON.stringify(transactions));
+            
+            saveData();
+            
+            console.log('saveData sonrası transactions array:', transactions);
+            console.log('saveData sonrası transactions array uzunluğu:', transactions.length);
+            
+            // Tabloyu hemen güncelle
+            updateTable();
+            updateSummaryCards();
+            
+            clearForm();
+            
+            console.log('İşlem başarıyla eklendi');
+            console.log('Tablo güncellendi, toplam satır sayısı:', document.getElementById('cashFlowBody').children.length);
+            console.log('Final transactions array durumu:', transactions);
+        }
+
+        // Clear form
+        function clearForm() {
+            document.getElementById('transactionDate').valueAsDate = new Date();
+            document.getElementById('transactionType').value = '';
+            document.getElementById('amount').value = '';
+            document.getElementById('description').value = '';
+        }
+
+        // Update display
+        function updateDisplay() {
+            console.log('updateDisplay fonksiyonu çağrıldı');
+            updateSummaryCards();
+            updateTable();
+        }
+
+        // Update summary cards
+        function updateSummaryCards() {
+            let totalCashIn = 0;
+            let totalCashOut = 0;
+            let cashRegister = 0;
+            let bankBalance = 0;
+            let totalChecks = 0;
+
+            transactions.forEach(transaction => {
+                switch(transaction.type) {
+                    case 'cash-in':
+                        totalCashIn += transaction.amount;
+                        cashRegister += transaction.amount;
+                        break;
+                    case 'cash-out':
+                        totalCashOut += transaction.amount;
+                        cashRegister -= transaction.amount;
+                        break;
+                    case 'bank-deposit':
+                        // Banka Giriş (POS/Havale) - Banka bakiyesine ekle
+                        bankBalance += transaction.amount;
+                        break;
+                    case 'bank-withdrawal':
+                        // Banka Çıkış - Banka bakiyesinden düş
+                        bankBalance -= transaction.amount;
+                        break;
+                    case 'check-received':
+                        totalChecks += transaction.amount;
+                        break;
+                    case 'check-cashed':
+                        totalChecks -= transaction.amount;
+                        bankBalance += transaction.amount; // Çek tahsil edilince bankaya yansıt
+                        break;
+                    case 'check-transferred':
+                        totalChecks -= transaction.amount;
+                        totalCashOut += transaction.amount; // Çek devredildi çıkış olarak sayılsın
+                        break;
+                }
+            });
+
+            // Toplam varlıkları hesapla (nakit kasa + banka bakiyesi)
+            const totalAssets = cashRegister + bankBalance;
+            
+            document.getElementById('totalAssets').textContent = `₺${totalAssets.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('cashRegisterBalance').textContent = `₺${cashRegister.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('bankBalance').textContent = `₺${bankBalance.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('totalChecks').textContent = `₺${totalChecks.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+
+            // Color coding for negative balances
+            document.getElementById('cashRegisterBalance').className = 
+                cashRegister < 0 ? 'amount negative' : 'amount';
+            document.getElementById('bankBalance').className = 
+                bankBalance < 0 ? 'amount negative' : 'amount';
+            
+            // Net bakiyeyi güncelle
+            updateNetBalance();
+        }
+
+        // Update table
+        function updateTable() {
+            console.log('updateTable fonksiyonu çağrıldı');
+            console.log('Transactions array:', transactions);
+            console.log('Transactions array uzunluğu:', transactions.length);
+            
+            const tbody = document.getElementById('cashFlowBody');
+            if (!tbody) {
+                console.error('cashFlowBody elementi bulunamadı!');
+                return;
+            }
+            
+            console.log('Tbody elementi bulundu:', tbody);
+            console.log('Tbody innerHTML öncesi:', tbody.innerHTML);
+            
+            // Tabloyu temizle
+            tbody.innerHTML = '';
+            console.log('Tbody innerHTML sonrası:', tbody.innerHTML);
+
+            let cashRegister = 0;
+            let bankBalance = 0;
+            let totalChecks = 0;
+
+            console.log('Transactions array döngüye girmeden önce:', transactions);
+            console.log('Transactions array tipi:', typeof transactions);
+            console.log('Transactions array uzunluğu:', transactions.length);
+            console.log('Transactions array boş mu:', transactions.length === 0);
+            
+            if (!Array.isArray(transactions) || transactions.length === 0) {
+                console.log('Transactions array boş veya geçersiz, tablo güncellenmedi');
+                return;
+            }
+            
+            transactions.forEach((transaction, index) => {
+                console.log(`İşlem ${index}:`, transaction);
+                const row = document.createElement('tr');
+                
+                // Çıkış işlemleri için satır class'ını ayarla
+                if (transaction.type.includes('out') || transaction.type === 'bank-withdrawal' || transaction.type === 'check-transferred') {
+                    row.className = 'cash-out-row';
+                }
+                
+                // Calculate running balances
+                switch(transaction.type) {
+                    case 'cash-in':
+                        cashRegister += transaction.amount;
+                        break;
+                    case 'cash-out':
+                        cashRegister -= transaction.amount;
+                        break;
+                    case 'bank-deposit':
+                        // Banka Giriş (POS/Havale) - Banka bakiyesine ekle
+                        bankBalance += transaction.amount;
+                        break;
+                    case 'bank-withdrawal':
+                        // Banka Çıkış - Banka bakiyesinden düş
+                        bankBalance -= transaction.amount;
+                        break;
+                    case 'check-received':
+                        totalChecks += transaction.amount;
+                        break;
+                    case 'check-cashed':
+                        totalChecks -= transaction.amount;
+                        bankBalance += transaction.amount; // Çek tahsil edilince bankaya yansıt
+                        break;
+                    case 'check-transferred':
+                        totalChecks -= transaction.amount;
+                        // Çek devredildi nakit kasayı etkilemez, sadece çek bakiyesinden düşer
+                        break;
+                }
+
+                const typeLabels = {
+                    'cash-in': 'Nakit Girişi',
+                    'cash-out': 'Nakit Çıkışı',
+                    'bank-deposit': 'Banka Giriş (POS/Havale)',
+                    'bank-withdrawal': 'Banka Çıkış',
+                    'check-received': 'Çek Alındı',
+                    'check-cashed': 'Çek Tahsil Edildi',
+                    'check-transferred': 'Çek Devredildi'
+                };
+
+                row.innerHTML = `
+                    <td>${formatDate(transaction.date)}</td>
+                    <td>${typeLabels[transaction.type]}</td>
+                    <td>${transaction.description}</td>
+                    <td class="${transaction.type.includes('in') || transaction.type === 'check-cashed' || transaction.type === 'bank-deposit' ? 'cash-in' : ''}">
+                        ${(transaction.type.includes('in') || transaction.type === 'check-cashed' || transaction.type === 'bank-deposit') ? `₺${transaction.amount.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : ''}
+                    </td>
+                    <td class="${transaction.type.includes('out') || transaction.type === 'bank-withdrawal' || transaction.type === 'check-transferred' ? 'cash-out' : ''}">
+                        ${(transaction.type.includes('out') || transaction.type === 'bank-withdrawal' || transaction.type === 'check-transferred') ? `₺${transaction.amount.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : ''}
+                    </td>
+                    <td class="balance">₺${cashRegister.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td class="balance">₺${bankBalance.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td class="balance">₺${totalChecks.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td class="actions">
+                        <button class="btn btn-small" onclick="editTransaction(${index})">Düzenle</button>
+                        <button class="btn btn-small btn-warning" onclick="deleteTransaction(${index})">Sil</button>
+                    </td>
+                `;
+
+                tbody.appendChild(row);
+                console.log(`Satır ${index} eklendi:`, row.innerHTML);
+                console.log(`Tbody'deki satır sayısı: ${tbody.children.length}`);
+            });
+            
+            console.log('Toplam eklenen satır sayısı:', tbody.children.length);
+            console.log('Tbody final durumu:', tbody.innerHTML);
+            console.log('Tablo güncelleme tamamlandı');
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('tr-TR');
+        }
+
+
+
+        // Storage event listener kurulumu
+        function setupStorageListener() {
+            window.addEventListener('storage', function(e) {
+                console.log('Storage değişikliği algılandı:', e.key, e.newValue);
+                
+                if (e.key === 'cashFlowData') {
+                    // Nakit akışı verileri değişti, yenile
+                    console.log('Nakit akışı verileri güncellendi');
+                    const saved = localStorage.getItem('cashFlowData');
+                    if (saved) {
+                        transactions = JSON.parse(saved);
+                        updateDisplay();
+                    }
+                }
+            });
+        }
+
+        // Veri senkronizasyonu için özel event
+        function syncDataWithOtherPages() {
+            // Diğer sayfalara veri değişikliği bildir
+            const event = new StorageEvent('storage', {
+                key: 'cashFlowData',
+                newValue: JSON.stringify(transactions),
+                url: window.location.href
+            });
+            window.dispatchEvent(event);
+        }
+
+        // Edit transaction
+        function editTransaction(index) {
+            currentEditIndex = index;
+            const transaction = transactions[index];
+            
+            document.getElementById('editDate').value = transaction.date;
+            document.getElementById('editType').value = transaction.type;
+            document.getElementById('editAmount').value = transaction.amount;
+            document.getElementById('editDescription').value = transaction.description;
+            
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        // Save edit
+        function saveEdit() {
+            if (currentEditIndex === -1) return;
+
+            const date = document.getElementById('editDate').value;
+            const type = document.getElementById('editType').value;
+            const amount = parseFormattedNumber(document.getElementById('editAmount').value);
+            const description = document.getElementById('editDescription').value;
+
+            if (!date || !type || !amount || !description) {
+                alert('Lütfen tüm alanları doldurunuz!');
+                return;
+            }
+
+            transactions[currentEditIndex] = {
+                id: transactions[currentEditIndex].id,
+                date: date,
+                type: type,
+                amount: amount,
+                description: description
+            };
+
+            transactions.sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            saveData();
+            updateDisplay();
+            closeEditModal();
+        }
+
+        // Close edit modal
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+            currentEditIndex = -1;
+        }
+
+        // Delete transaction
+        function deleteTransaction(index) {
+            if (confirm('Bu işlemi silmek istediğinizden emin misiniz?')) {
+                transactions.splice(index, 1);
+                saveData();
+                updateDisplay();
+            }
+        }
+
+        // Reset data
+        function resetData() {
+            if (confirm('Tüm verileri sıfırlamak istediğinizden emin misiniz? Bu işlem geri alınamaz!')) {
+                transactions = [];
+                saveData();
+                updateDisplay();
+            }
+        }
+
+        // Export data
+        function exportData() {
+            const csvContent = "data:text/csv;charset=utf-8," 
+                + "Tarih,İşlem Türü,Açıklama,Tutar (₺)\n"
+                + transactions.map(t => 
+                    `${t.date},${t.type},${t.description},${t.amount}`
+                ).join("\n");
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "nakit_akisi.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        // Print data
+        function printData() {
+            // Yazdırma için özel HTML oluştur
+            const printWindow = window.open('', '_blank');
+            const printContent = `
+                <!DOCTYPE html>
+                <html lang="tr">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Nakit Akışı Raporu</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #333; padding-bottom: 10px; }
+                        .summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 30px; }
+                        .summary-card { background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #dee2e6; }
+                        .summary-card h3 { margin: 0 0 10px 0; color: #333; font-size: 16px; }
+                        .summary-card .amount { font-size: 20px; font-weight: bold; color: #2c3e50; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 12px; }
+                        th { background-color: #f2f2f2; font-weight: bold; }
+                        .cash-in { color: #27ae60; }
+                        .cash-out { color: #e74c3c; }
+                        .check-transferred { color: #f39c12; }
+                        .balance { font-weight: bold; }
+                        /* Çıkış işlemlerinin satırlarını koyu kırmızı yap */
+                        .cash-out-row {
+                            background-color: #ffebee !important;
+                            border-left: 4px solid #d32f2f;
+                        }
+                        .cash-out-row td {
+                            color: #d32f2f;
+                            font-weight: 600;
+                        }
+                        .cash-out-row td.cash-out {
+                            color: #d32f2f;
+                            font-weight: bold;
+                        }
+                        @media print {
+                            .no-print { display: none; }
+                            body { margin: 0; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>💰 Nakit Akışı Raporu</h1>
+                        <p>Rapor Tarihi: ${new Date().toLocaleDateString('tr-TR')}</p>
+                    </div>
+                    
+                    <div class="summary">
+                        <div class="summary-card">
+                            <h3>TOPLAM VARLIKLAR</h3>
+                            <div class="amount">₺${(() => {
+                                let cashRegister = 0;
+                                let bankBalance = 0;
+                                transactions.forEach(t => {
+                                    switch(t.type) {
+                                        case 'cash-in': cashRegister += t.amount; break;
+                                        case 'cash-out': cashRegister -= t.amount; break;
+                                        case 'bank-deposit': bankBalance += t.amount; break;
+                                        case 'bank-withdrawal': bankBalance -= t.amount; break;
+                                        case 'check-cashed': bankBalance += t.amount; break;
+                                    }
+                                });
+                                return (cashRegister + bankBalance).toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                            })()}</div>
+                        </div>
+                        <div class="summary-card">
+                            <h3>Toplam Nakit Çıkışı</h3>
+                            <div class="amount">₺${transactions.filter(t => t.type.includes('out') || t.type === 'bank-withdrawal' || t.type === 'check-transferred').reduce((sum, t) => sum + t.amount, 0).toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                        </div>
+                        <div class="summary-card">
+                            <h3>Nakit Kasa Bakiye</h3>
+                            <div class="amount">₺${transactions.reduce((sum, t) => {
+                                switch(t.type) {
+                                    case 'cash-in': return sum + t.amount;
+                                    case 'cash-out': return sum - t.amount;
+                                                        case 'bank-deposit': return sum + t.amount; // Banka girişi nakit girişi olarak sayılsın
+                    case 'bank-withdrawal': return sum - t.amount; // Banka çıkışı nakit çıkışı olarak sayılsın
+                                    case 'check-cashed': return sum + t.amount;
+                                    default: return sum;
+                                }
+                            }, 0).toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                        </div>
+                        <div class="summary-card">
+                            <h3>Banka Bakiye</h3>
+                            <div class="amount">₺${transactions.reduce((sum, t) => {
+                                switch(t.type) {
+                                                        case 'bank-deposit': return sum + t.amount; // Banka girişi nakit girişi olarak sayılsın
+                    case 'bank-withdrawal': return sum - t.amount; // Banka çıkışı nakit çıkışı olarak sayılsın
+                                    case 'check-cashed': return sum + t.amount;
+                                    default: return sum;
+                                }
+                            }, 0).toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                        </div>
+                    </div>
+                    
+                    <h2>📊 İşlem Detayları</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tarih</th>
+                                <th>İşlem Türü</th>
+                                <th>Açıklama</th>
+                                <th>Giriş (₺)</th>
+                                <th>Çıkış (₺)</th>
+                                <th>Nakit Kasa</th>
+                                <th>Banka</th>
+                                <th>Çekler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${transactions.map((transaction, index) => {
+                                const typeLabels = {
+                                    'cash-in': 'Nakit Girişi',
+                                    'cash-out': 'Nakit Çıkışı',
+                                    'bank-deposit': 'Banka Giriş (POS/Havale)',
+                                    'bank-withdrawal': 'Banka Çıkış',
+                                    'check-received': 'Çek Alındı',
+                                    'check-cashed': 'Çek Tahsil Edildi',
+                                    'check-transferred': 'Çek Devredildi'
+                                };
+                                
+                                let cashRegister = 0;
+                                let bankBalance = 0;
+                                let totalChecks = 0;
+                                
+                                // Önceki işlemlerin bakiyelerini hesapla
+                                for (let i = 0; i <= index; i++) {
+                                    const t = transactions[i];
+                                    switch(t.type) {
+                                        case 'cash-in':
+                                            cashRegister += t.amount;
+                                            break;
+                                        case 'cash-out':
+                                            cashRegister -= t.amount;
+                                            break;
+                                        case 'bank-deposit':
+                                            // Banka Giriş (POS/Havale) - Banka bakiyesine ekle
+                                            bankBalance += t.amount;
+                                            break;
+                                        case 'bank-withdrawal':
+                                            // Banka Çıkış - Banka bakiyesinden düş
+                                            bankBalance -= t.amount;
+                                            break;
+                                        case 'check-received':
+                                            totalChecks += t.amount;
+                                            break;
+                                        case 'check-cashed':
+                                            totalChecks -= t.amount;
+                                            bankBalance += t.amount;
+                                            break;
+                                        case 'check-transferred':
+                                            totalChecks -= t.amount;
+                                            break;
+                                    }
+                                }
+                                
+                                // Çıkış işlemleri için satır class'ını belirle
+                                const isCashOut = transaction.type.includes('out') || transaction.type === 'bank-withdrawal' || transaction.type === 'check-transferred';
+                                const rowClass = isCashOut ? 'cash-out-row' : '';
+                                
+                                return `
+                                    <tr class="${rowClass}">
+                                        <td>${new Date(transaction.date).toLocaleDateString('tr-TR')}</td>
+                                        <td>${typeLabels[transaction.type]}</td>
+                                        <td>${transaction.description}</td>
+                                        <td class="${transaction.type.includes('in') || transaction.type === 'check-cashed' || transaction.type === 'bank-deposit' ? 'cash-in' : ''}">
+                                            ${(transaction.type.includes('in') || transaction.type === 'check-cashed' || transaction.type === 'bank-deposit') ? `₺${transaction.amount.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : ''}
+                                        </td>
+                                        <td class="${transaction.type.includes('out') || transaction.type === 'bank-withdrawal' || transaction.type === 'check-transferred' ? 'cash-out' : ''}">
+                                            ${(transaction.type.includes('out') || transaction.type === 'bank-withdrawal' || transaction.type === 'check-transferred') ? `₺${transaction.amount.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : ''}
+                                        </td>
+                                        <td class="balance">₺${cashRegister.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                                        <td class="balance">₺${bankBalance.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                                        <td class="balance">₺${totalChecks.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                    
+                    <div style="margin-top: 30px; text-align: center; color: #666; font-size: 12px;">
+                        <p>Bu rapor ${new Date().toLocaleString('tr-TR')} tarihinde oluşturulmuştur.</p>
+                    </div>
+                    
+                    <div class="no-print" style="margin-top: 20px; text-align: center;">
+                        <button onclick="window.print()" style="padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer;">🖨️ Yazdır</button>
+                        <button onclick="window.close()" style="padding: 10px 20px; background: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer; margin-left: 10px;">❌ Kapat</button>
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('editModal');
+            if (event.target === modal) {
+                closeEditModal();
+            }
+        }
+
+
+
+        // Load data on page load
+        console.log('Sayfa yüklendi, loadData çağrılıyor...');
+        
+        // Sayfa tamamen yüklendiğinde loadData'yı çağır
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() {
+                console.log('DOMContentLoaded event tetiklendi, loadData çağrılıyor...');
+                loadData();
+            });
+        } else {
+            console.log('Sayfa zaten yüklenmiş, loadData hemen çağrılıyor...');
+            loadData();
+        }
+        
+        // Ek güvenlik için window.onload event'ini de ekle
+        window.addEventListener('load', function() {
+            console.log('Window load event tetiklendi, loadData tekrar çağrılıyor...');
+            if (transactions.length === 0) {
+                loadData();
+            }
+        });
+
+
+    </script>
+</body>
+</html>

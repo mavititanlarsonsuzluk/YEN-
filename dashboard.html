@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Muhaseben - Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .nav-brand i {
+            font-size: 2rem;
+        }
+
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .user-role {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .welcome-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        .welcome-title {
+            font-size: 2rem;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+
+        .welcome-subtitle {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon.income { color: #27ae60; }
+        .stat-icon.expense { color: #e74c3c; }
+        .stat-icon.profit { color: #3498db; }
+        .stat-icon.stock { color: #f39c12; }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 1rem;
+        }
+
+        .quick-actions {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 1.5rem;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .action-btn i {
+            font-size: 2rem;
+        }
+
+        .recent-activity {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .activity-list {
+            list-style: none;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 1rem 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .activity-icon.income { background: #27ae60; }
+        .activity-icon.expense { background: #e74c3c; }
+        .activity-icon.stock { background: #f39c12; }
+        .activity-icon.system { background: #3498db; }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-time {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+        }
+
+        .package-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .package-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .package-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .package-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .package-features {
+            list-style: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .package-features li {
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .package-features li i {
+            color: #2ecc71;
+        }
+
+        .upgrade-btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .upgrade-btn:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .nav-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .actions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <div class="nav-brand">
+                <i class="fas fa-calculator"></i>
+                <span>Muhaseben</span>
+            </div>
+            <div class="nav-user">
+                <div class="user-info">
+                    <div class="user-name" id="userName">Yükleniyor...</div>
+                    <div class="user-role" id="userRole">Kullanıcı</div>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Çıkış
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Dashboard yükleniyor...</p>
+        </div>
+
+        <div id="dashboardContent" style="display: none;">
+            <div class="welcome-section">
+                <h1 class="welcome-title">Hoş Geldiniz! 👋</h1>
+                <p class="welcome-subtitle">Muhaseben sisteminize hoş geldiniz. Hızlı, akıllı muhasebe ile finansal durumunuzu takip edin ve karınızı artırın.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon income">
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                    <div class="stat-value" id="totalIncome">₺0</div>
+                    <div class="stat-label">Toplam Gelir</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon expense">
+                        <i class="fas fa-arrow-down"></i>
+                    </div>
+                    <div class="stat-value" id="totalExpense">₺0</div>
+                    <div class="stat-label">Toplam Gider</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon profit">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-value" id="netProfit">₺0</div>
+                    <div class="stat-label">Net Kar</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon stock">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <div class="stat-value" id="stockValue">₺0</div>
+                    <div class="stat-label">Stok Değeri</div>
+                </div>
+            </div>
+
+            <div class="package-info">
+                <div class="package-header">
+                    <div>
+                        <h3 class="package-title">Paket Bilgileri</h3>
+                        <p id="packageDescription">Paket detayları yükleniyor...</p>
+                    </div>
+                    <div class="package-badge" id="packageBadge">Basic</div>
+                </div>
+                <ul class="package-features" id="packageFeatures">
+                    <li><i class="fas fa-check"></i> Yükleniyor...</li>
+                </ul>
+                <button class="upgrade-btn" onclick="upgradePackage()">
+                    <i class="fas fa-arrow-up"></i> Paketi Yükselt
+                </button>
+            </div>
+
+            <div class="quick-actions">
+                <h2 class="section-title">
+                    <i class="fas fa-bolt"></i>
+                    Hızlı İşlemler
+                </h2>
+                <div class="actions-grid">
+                    <a href="kar-zarar.html" class="action-btn">
+                        <i class="fas fa-chart-pie"></i>
+                        Kar-Zarar Analizi
+                    </a>
+                    <a href="stok-takip.html" class="action-btn">
+                        <i class="fas fa-boxes"></i>
+                        Stok Takibi
+                    </a>
+                    <a href="fis-takip.html" class="action-btn">
+                        <i class="fas fa-receipt"></i>
+                        Fiş Yönetimi
+                    </a>
+                    <a href="cari-borç.html" class="action-btn">
+                        <i class="fas fa-handshake"></i>
+                        Cari Hesaplar
+                    </a>
+                    <a href="Nakit-Akışı.html" class="action-btn">
+                        <i class="fas fa-money-bill-wave"></i>
+                        Nakit Akışı
+                    </a>
+                    <a href="#" class="action-btn" onclick="openSupport()">
+                        <i class="fas fa-headset"></i>
+                        Destek Al
+                    </a>
+                </div>
+            </div>
+
+            <div class="recent-activity">
+                <h2 class="section-title">
+                    <i class="fas fa-history"></i>
+                    Son Aktiviteler
+                </h2>
+                <ul class="activity-list" id="activityList">
+                    <li class="activity-item">
+                        <div class="activity-icon system">
+                            <i class="fas fa-sign-in-alt"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Sisteme giriş yapıldı</div>
+                            <div class="activity-time">Şimdi</div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sayfa yüklendiğinde çalışacak fonksiyonlar
+        window.addEventListener('load', function() {
+            checkAuth();
+        });
+
+        // Kimlik doğrulama kontrolü
+        async function checkAuth() {
+            const token = localStorage.getItem('access_token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/me', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    const user = await response.json();
+                    displayUserInfo(user);
+                    loadDashboardData();
+                } else {
+                    localStorage.removeItem('access_token');
+                    window.location.href = '/login.html';
+                }
+            } catch (error) {
+                console.error('Auth error:', error);
+                localStorage.removeItem('access_token');
+                window.location.href = '/login.html';
+            }
+        }
+
+        // Kullanıcı bilgilerini göster
+        function displayUserInfo(user) {
+            document.getElementById('userName').textContent = user.full_name;
+            document.getElementById('userRole').textContent = user.role === 'admin' ? 'Yönetici' : 'Kullanıcı';
+            
+            // Paket bilgilerini göster
+            document.getElementById('packageBadge').textContent = user.package_type.toUpperCase();
+            
+            const packageDescriptions = {
+                'basic': 'Temel özellikler ile başlayın',
+                'pro': 'Gelişmiş özellikler ile büyüyün',
+                'enterprise': 'Kurumsal çözümler ile öne çıkın'
+            };
+            
+            document.getElementById('packageDescription').textContent = packageDescriptions[user.package_type] || 'Paket bilgisi';
+            
+            // Paket özelliklerini göster
+            const features = {
+                'basic': ['Kar-Zarar Analizi', 'Temel Raporlar', 'Email Desteği'],
+                'pro': ['Kar-Zarar Analizi', 'Gelişmiş Raporlar', 'Stok Takibi', 'Öncelikli Destek'],
+                'enterprise': ['Tüm Özellikler', 'Sınırsız Kullanıcı', 'VIP Destek', 'Özel Entegrasyonlar']
+            };
+            
+            const featureList = features[user.package_type] || ['Temel özellikler'];
+            const featuresHtml = featureList.map(feature => 
+                `<li><i class="fas fa-check"></i> ${feature}</li>`
+            ).join('');
+            
+            document.getElementById('packageFeatures').innerHTML = featuresHtml;
+        }
+
+        // Dashboard verilerini yükle
+        async function loadDashboardData() {
+            try {
+                // İstatistikleri yükle (örnek veriler)
+                document.getElementById('totalIncome').textContent = '₺15,750';
+                document.getElementById('totalExpense').textContent = '₺12,300';
+                document.getElementById('netProfit').textContent = '₺3,450';
+                document.getElementById('stockValue').textContent = '₺8,900';
+
+                // Loading'i gizle ve içeriği göster
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('dashboardContent').style.display = 'block';
+
+            } catch (error) {
+                console.error('Dashboard data error:', error);
+                showError('Dashboard verileri yüklenirken hata oluştu');
+            }
+        }
+
+        // Çıkış yap
+        async function logout() {
+            try {
+                const token = localStorage.getItem('access_token');
+                if (token) {
+                    await fetch('/api/auth/logout', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Logout error:', error);
+            } finally {
+                localStorage.removeItem('access_token');
+                localStorage.removeItem('user');
+                window.location.href = '/login.html';
+            }
+        }
+
+        // Paket yükseltme
+        function upgradePackage() {
+            alert('Paket yükseltme özelliği yakında eklenecek!');
+        }
+
+        // Destek aç
+        function openSupport() {
+            alert('Destek sistemi yakında eklenecek!');
+        }
+
+        // Hata gösterme
+        function showError(message) {
+            alert(message);
+        }
+    </script>
+</body>
+</html>

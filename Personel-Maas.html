@@ -1,0 +1,2861 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personel Maaş Yönetimi - Muhaseben</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #2d3748;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 95%;
+            margin: 0 auto;
+            padding: 15px;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            color: #2d3748;
+            padding: 40px;
+            border-radius: 24px;
+            margin-bottom: 40px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 300% 100%;
+            animation: gradientShift 3s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+        }
+        
+        .back-btn {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            left: auto;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 18px 35px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .back-btn:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.6);
+        }
+
+        .back-btn:active {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .back-btn:hover {
+            animation: pulse 2s infinite;
+        }
+
+        /* Responsive tasarım */
+        @media (max-width: 768px) {
+            .back-btn {
+                top: 15px;
+                right: 15px;
+                padding: 15px 25px;
+                font-size: 16px;
+                border-radius: 25px;
+            }
+            
+            .back-btn span:first-child {
+                font-size: 16px;
+            }
+        }
+        
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 32px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 8px 25px rgba(240, 147, 251, 0.3);
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 15px 35px rgba(240, 147, 251, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+        }
+        
+        .btn-danger:hover {
+            box-shadow: 0 15px 35px rgba(255, 107, 107, 0.4);
+        }
+        
+        .btn-small {
+            padding: 10px 18px;
+            font-size: 14px;
+            border-radius: 25px;
+        }
+        
+        .success-message, .error-message {
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+            animation: slideInDown 0.5s ease;
+        }
+        
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .success-message {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(86, 171, 47, 0.3);
+        }
+        
+        .error-message {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+        }
+        
+        .table-container {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            width: 100%;
+        }
+        
+        .table-container h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            text-align: center;
+            position: relative;
+            font-weight: 700;
+        }
+        
+        .table-container h3::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 25px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        th, td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 13px;
+            position: sticky;
+            top: 0;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            padding: 12px 10px;
+        }
+        
+        th:first-child {
+            border-top-left-radius: 16px;
+        }
+        
+        th:last-child {
+            border-top-right-radius: 16px;
+        }
+        
+        tr {
+            transition: all 0.3s ease;
+        }
+        
+        tr:hover {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            transform: scale(1.005);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* Avans sütunu için kırmızı yazı */
+        #personelTable td:nth-child(4) {
+            color: #dc3545 !important;
+            font-weight: bold;
+        }
+        
+        /* Avans sütunu hover efekti */
+        #personelTable td:nth-child(4):hover {
+            background: rgba(220, 53, 69, 0.1) !important;
+            border-radius: 8px;
+        }
+        
+        /* Avans sütunu başlığı için kırmızı yazı */
+        #personelTable th:nth-child(4) {
+            color: #dc3545 !important;
+            text-shadow: 1px 1px 2px rgba(220, 53, 69, 0.5);
+        }
+        
+
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+        }
+        
+        .summary-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            transform: rotate(45deg);
+            transition: all 0.3s ease;
+        }
+        
+        .summary-card:hover::before {
+            transform: rotate(45deg) scale(1.2);
+        }
+        
+        .summary-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px rgba(102, 126, 234, 0.4);
+        }
+        
+        .summary-card h4 {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            opacity: 0.95;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        .summary-card p {
+            font-size: 2.2em;
+            font-weight: 800;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        /* Avans özet kartı için kırmızı yazı */
+        #toplamAvans {
+            color: #dc3545 !important;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+        }
+        
+        .modal-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            position: relative;
+            animation: modalSlideIn 0.4s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-60px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .close {
+            position: absolute;
+            right: 30px;
+            top: 25px;
+            font-size: 32px;
+            font-weight: bold;
+            color: #a0aec0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            z-index: 1001;
+            user-select: none;
+        }
+        
+        .close:hover {
+            color: #2d3748;
+            background: #f7fafc;
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .close:active {
+            transform: scale(0.95);
+        }
+        
+        /* Çarpı butonunu daha belirgin yap */
+        .close {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            font-size: 24px;
+            font-weight: bold;
+            color: #666;
+        }
+        
+        .close:hover {
+            background: white;
+            border-color: #667eea;
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+            color: #333;
+            transform: scale(1.1);
+        }
+        
+        .modal h2 {
+            color: #2d3748;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 1.8em;
+            position: relative;
+            font-weight: 700;
+        }
+        
+        /* Modal başlıklarındaki isimleri belirgin hale getir */
+        .modal h3 {
+            color: #1a202c;
+            font-weight: 800;
+            font-size: 1.4em;
+            text-align: center;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .modal h2::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #1a202c;
+            font-weight: 700;
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f7fafc;
+            font-family: inherit;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 25px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+
+        
+        /* Maaş Ödeme Tab Stilleri */
+        .payment-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            background: #f7fafc;
+            border-radius: 16px;
+            padding: 8px;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            color: #718096;
+            flex: 1;
+            text-align: center;
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .tab-btn:hover:not(.active) {
+            background: #edf2f7;
+            color: #4a5568;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .tab-content h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.6em;
+            font-weight: 700;
+            text-align: center;
+        }
+        
+        .info-text {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            padding: 16px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            color: #1565c0;
+            font-size: 14px;
+            font-weight: 500;
+            border-left: 4px solid #2196f3;
+        }
+        
+        .personel-list-summary {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            padding: 20px;
+            border-radius: 14px;
+            margin: 20px 0;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .personel-list-summary h4 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            font-weight: 700;
+            text-align: center;
+        }
+        
+        .personel-summary {
+            max-height: 200px;
+            overflow-y: auto;
+            background: white;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .personel-summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+            transition: all 0.2s ease;
+        }
+        
+        .personel-summary-item:hover {
+            background: #f7fafc;
+            padding-left: 10px;
+            border-radius: 8px;
+        }
+        
+        .personel-summary-item:last-child {
+            border-bottom: none;
+        }
+        
+        .personel-summary-item .name {
+            font-weight: 700;
+            color: #1a202c;
+            font-size: 1.1em;
+            text-transform: capitalize;
+            letter-spacing: 0.5px;
+        }
+        
+        .personel-summary-item .amount {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+        
+        /* Ana tablodaki isimleri belirgin hale getir */
+        #personelTable td:first-child {
+            font-weight: 700;
+            font-size: 1.1em;
+            color: #1a202c;
+            text-transform: capitalize;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 8px;
+            padding: 20px 18px;
+        }
+        
+        #personelTable td:first-child:hover {
+            background: linear-gradient(135deg, #edf2f7 0%, #e2e8f0 100%);
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+        }
+        
+        /* Personel detay modal stilleri */
+        .personel-detail-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 16px;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .personel-detail-section h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            font-weight: 700;
+            text-align: center;
+            position: relative;
+        }
+        
+        .personel-detail-section h3::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+        
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .detail-item {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            font-size: 16px;
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+        
+        .detail-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .detail-item strong {
+            color: #2d3748;
+            font-weight: 700;
+            margin-right: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                max-width: 98%;
+                padding: 10px;
+            }
+            
+            .table-container {
+                padding: 15px;
+                margin-bottom: 20px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .payment-tabs {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .modal-content {
+                margin: 5% auto;
+                padding: 25px;
+                width: 95%;
+            }
+            
+            th, td {
+                padding: 10px 8px;
+                font-size: 12px;
+            }
+            
+            th {
+                font-size: 11px;
+                padding: 10px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="back-btn">
+                <span style="font-size: 20px;">🏠</span>
+                <span>ANA MENÜ</span>
+            </a>
+            <h1>👥 Personel Maaş Yönetimi</h1>
+            <p style="color: #718096; font-size: 1.1em; margin-top: 10px;">Profesyonel personel maaş takip sistemi</p>
+        </div>
+        
+
+        
+        <div class="controls">
+            <button class="btn" onclick="openAddModal()">
+                <span style="font-size: 1.2em;">➕</span>
+                <span>Yeni Personel Ekle</span>
+            </button>
+            <button class="btn btn-secondary" onclick="openAvansModal()">
+                <span style="font-size: 1.2em;">💰</span>
+                <span>Avans Ekle</span>
+            </button>
+            <button class="btn btn-secondary" onclick="openIzinModal()">
+                <span style="font-size: 1.2em;">🏖️</span>
+                <span>İzin Ekle</span>
+            </button>
+            <button class="btn btn-secondary" onclick="openBorcModal()">
+                <span style="font-size: 1.2em;">💸</span>
+                <span>Borç Ekle</span>
+            </button>
+            <button class="btn btn-secondary" onclick="openMaasOdemeModal()">
+                <span style="font-size: 1.2em;">💵</span>
+                <span>Maaş Ödeme Yönetimi</span>
+            </button>
+            <button class="btn btn-secondary" onclick="resetTumMaasVerisi()">
+                <span style="font-size: 1.2em;">🗑️</span>
+                <span>Tüm Maaş Verisini Sıfırla</span>
+            </button>
+            <button class="btn btn-primary" onclick="generatePatronRaporu()">
+                <span style="font-size: 1.2em;">📊</span>
+                <span>Maaş Raporu Çıktısı</span>
+            </button>
+            
+            <button class="btn btn-secondary" onclick="refreshData()" style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);">
+                <span style="font-size: 1.2em;">🔄</span>
+                <span>Verileri Yenile</span>
+            </button>
+        </div>
+        
+        <div class="success-message" id="successMessage"></div>
+        <div class="error-message" id="errorMessage"></div>
+        
+        <div class="table-container">
+            <h3>📋 Personel Listesi</h3>
+            <table id="personelTable">
+                <thead>
+                    <tr>
+                        <th>Ad Soyad</th>
+                        <th>Pozisyon</th>
+                        <th>Maaş</th>
+                        <th>Avans</th>
+                        <th>İzin Kesinti</th>
+                        <th>💸 Borç</th>
+                        <th>15'lik Ödeme</th>
+                        <th>Kalan Maaş</th>
+                        <th>Kalan Ödeme</th>
+
+
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody id="personelTableBody">
+                    <!-- Personel verileri buraya gelecek -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Maaş Özeti -->
+        <div class="table-container" style="margin-top: 20px;">
+            <h3>📊 Maaş Özeti</h3>
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <h4>👥 Toplam Personel</h4>
+                    <p id="toplamPersonel">0</p>
+                </div>
+                <div class="summary-card">
+                    <h4>💵 Toplam Maaş</h4>
+                    <p id="toplamMaas">₺0</p>
+                </div>
+                <div class="summary-card">
+                    <h4>💰 Toplam Avans</h4>
+                    <p id="toplamAvans">₺0</p>
+                </div>
+                <div class="summary-card">
+                    <h4>🎯 Net Ödeme</h4>
+                    <p id="netOdeme">₺0</p>
+                </div>
+            </div>
+        </div>
+        
+
+    </div>
+    
+    <!-- Personel Ekleme/Düzenleme Modal -->
+            <div id="personelModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal()" title="Modal'ı kapat">✕</span>
+            <h2 id="modalTitle">Yeni Personel Ekle</h2>
+            
+            <form id="personelForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="adSoyad">Ad Soyad *</label>
+                        <input type="text" id="adSoyad" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="pozisyon">Pozisyon *</label>
+                        <input type="text" id="pozisyon" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="maas">Maaş (TL) *</label>
+                                                    <input type="text" id="maas" placeholder="Örn: 30.000, 100.000, 1.000.000, 1.000.000,50" required onblur="formatMaaş(this, true); validateMaaş(this)">
+                    </div>
+                    <div class="form-group">
+                        <label for="baslangicTarihi">Başlangıç Tarihi *</label>
+                        <input type="date" id="baslangicTarihi" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email">E-posta</label>
+                        <input type="email" id="email">
+                    </div>
+                    <div class="form-group">
+                        <label for="telefon">Telefon</label>
+                        <input type="tel" id="telefon">
+                    </div>
+                </div>
+                
+
+                
+                <div class="form-group">
+                    <label for="notlar">Notlar</label>
+                    <textarea id="notlar" rows="3" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; resize: vertical;"></textarea>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <button type="submit" class="btn">💾 Kaydet</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">❌ İptal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Avans Ekleme Modal -->
+            <div id="avansModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeAvansModal()" title="Modal'ı kapat">✕</span>
+            <h2>💰 Avans Ekle</h2>
+            
+            <form id="avansForm">
+                <div class="form-group">
+                    <label for="avansPersonel">Personel Seçin *</label>
+                    <select id="avansPersonel" required>
+                        <option value="">Personel seçin...</option>
+                    </select>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="avansTutari">Avans Tutarı (TL) *</label>
+                                                    <input type="text" id="avansTutari" placeholder="Örn: 5.000, 25.000, 100.000, 1.000,50" required onblur="formatMaaş(this, true); validateMaaş(this)">
+                    </div>
+                    <div class="form-group">
+                        <label for="avansTarihi">Avans Tarihi *</label>
+                        <input type="date" id="avansTarihi" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="avansAciklama">Açıklama</label>
+                    <textarea id="avansAciklama" rows="3" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; resize: vertical;"></textarea>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <button type="submit" class="btn">💾 Avans Ekle</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeAvansModal()">❌ İptal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- İzin Ekleme Modal -->
+            <div id="izinModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeIzinModal()" title="Modal'ı kapat">✕</span>
+            <h2>🏖️ İzin Ekle</h2>
+            
+            <form id="izinForm">
+                <div class="form-group">
+                    <label for="izinPersonel">Personel Seçin *</label>
+                    <select id="izinPersonel" required>
+                        <option value="">Personel seçin...</option>
+                    </select>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="izinBaslangic">İzin Başlangıç *</label>
+                        <input type="date" id="izinBaslangic" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="izinBitis">İzin Bitiş *</label>
+                        <input type="date" id="izinBitis" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="izinTuru">İzin Türü</label>
+                    <select id="izinTuru">
+                        <option value="Yıllık İzin">Yıllık İzin</option>
+                        <option value="Hastalık İzni">Hastalık İzni</option>
+                        <option value="Ücretsiz İzin">Ücretsiz İzin</option>
+                        <option value="Diğer">Diğer</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="izinAciklama">Açıklama</label>
+                    <textarea id="izinAciklama" rows="3" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; resize: vertical;"></textarea>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <button type="submit" class="btn">💾 İzin Ekle</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeIzinModal()">❌ İptal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Borç Ekleme Modal -->
+                    <div id="borcModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeBorcModal()" title="Modal'ı kapat">✕</span>
+                <h2>💸 Borç Ekle</h2>
+            
+            <form id="borcForm">
+                <div class="form-group">
+                    <label for="borcPersonel">Personel Seçin *</label>
+                    <select id="borcPersonel" required>
+                        <option value="">Personel seçin...</option>
+                    </select>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="borcTutari">Borç Tutarı (TL) *</label>
+                                                    <input type="text" id="borcTutari" placeholder="Örn: 10.000, 50.000, 100.000, 25.000,50" required onblur="formatMaaş(this, true); validateMaaş(this)">
+                    </div>
+                    <div class="form-group">
+                        <label for="borcTarihi">Borç Tarihi *</label>
+                        <input type="date" id="borcTarihi" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="borcAciklama">Açıklama</label>
+                    <textarea id="borcAciklama" rows="3" placeholder="Borç açıklaması (opsiyonel)" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; resize: vertical;"></textarea>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <button type="submit" class="btn">💾 Borç Ekle</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeBorcModal()">❌ İptal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Maaş Ödeme Modal -->
+            <div id="maasOdemeModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeMaasOdemeModal()" title="Modal'ı kapat">✕</span>
+            <h2>💵 Maaş Ödeme Yönetimi</h2>
+            
+            <div class="payment-tabs">
+                <button type="button" class="tab-btn active" onclick="showTab('yarimaas')">📅 15'lik Yarı Maaş</button>
+                <button type="button" class="tab-btn" onclick="showTab('kalanmaas')">💰 Kalan Maaş</button>
+                </div>
+                
+            <!-- 15'lik Yarı Maaş Tab -->
+            <div id="yarimaas-tab" class="tab-content active">
+                <h3>📅 15'lik Yarı Maaş Ödemesi</h3>
+                <p class="info-text">Tüm personellere aynı anda yarı maaş ödemesi yapılır.</p>
+                
+                <form id="yarimaasForm">
+                <div class="form-group">
+                        <label for="yarimaasAy">Ödeme Ayı *</label>
+                        <select id="yarimaasAy" required>
+                        <option value="">Ay seçin...</option>
+                        <option value="1">Ocak</option>
+                        <option value="2">Şubat</option>
+                        <option value="3">Mart</option>
+                        <option value="4">Nisan</option>
+                        <option value="5">Mayıs</option>
+                        <option value="6">Haziran</option>
+                        <option value="7">Temmuz</option>
+                        <option value="8">Ağustos</option>
+                        <option value="9">Eylül</option>
+                        <option value="10">Ekim</option>
+                        <option value="11">Kasım</option>
+                        <option value="12">Aralık</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                        <label for="yarimaasYil">Ödeme Yılı *</label>
+                        <input type="number" id="yarimaasYil" min="2020" max="2030" value="2025" required>
+                </div>
+                
+                    <div class="form-group">
+                        <label for="yarimaasTarih">Ödeme Tarihi *</label>
+                        <input type="date" id="yarimaasTarih" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="yarimaasAciklama">Açıklama</label>
+                        <textarea id="yarimaasAciklama" rows="3" placeholder="15'lik yarı maaş ödemesi" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; resize: vertical;"></textarea>
+                    </div>
+                    
+                    <div class="personel-list-summary">
+                        <h4>📋 Ödenecek Personel Listesi</h4>
+                        <div id="yarimaasPersonelList" class="personel-summary"></div>
+                </div>
+                
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button type="submit" class="btn">💸 15'lik Yarı Maaş Öde</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeMaasOdemeModal()">❌ İptal</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Kalan Maaş Tab -->
+            <div id="kalanmaas-tab" class="tab-content">
+                <h3>💰 Kalan Maaş Ödemesi</h3>
+                <p class="info-text">15'lik ödeme yapıldıktan sonra kalan maaşlar ödenir.</p>
+                
+                <form id="kalanmaasForm">
+                <div class="form-group">
+                        <label for="kalanmaasAy">Ödeme Ayı *</label>
+                        <select id="kalanmaasAy" required onchange="updateKalanMaasBilgileri()">
+                            <option value="">Ay seçin...</option>
+                            <option value="1">Ocak</option>
+                            <option value="2">Şubat</option>
+                            <option value="3">Mart</option>
+                            <option value="4">Nisan</option>
+                            <option value="5">Mayıs</option>
+                            <option value="6">Haziran</option>
+                            <option value="7">Temmuz</option>
+                            <option value="8">Ağustos</option>
+                            <option value="9">Eylül</option>
+                            <option value="10">Ekim</option>
+                            <option value="11">Kasım</option>
+                            <option value="12">Aralık</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="kalanmaasYil">Ödeme Yılı *</label>
+                        <input type="number" id="kalanmaasYil" min="2020" max="2030" value="2025" required onchange="updateKalanMaasBilgileri()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="kalanmaasTarih">Ödeme Tarihi *</label>
+                        <input type="date" id="kalanmaasTarih" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="kalanmaasAciklama">Açıklama</label>
+                        <textarea id="kalanmaasAciklama" rows="3" placeholder="Kalan maaş ödemesi" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; resize: vertical;"></textarea>
+                    </div>
+                    
+                    <div class="personel-list-summary">
+                        <h4>📋 Kalan Maaş Listesi</h4>
+                        <div id="kalanmaasPersonelList" class="personel-summary"></div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                        <button type="submit" class="btn">💸 Kalan Maaş Öde</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeMaasOdemeModal()">❌ İptal</button>
+                </div>
+            </form>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let personelList = [];
+        let avansList = [];
+        let izinList = [];
+        let maasOdemeList = [];
+        let borcList = [];
+        let editingId = null;
+        
+                // Sayfa yüklendiğinde çalışacak
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPersonelData();
+            loadAvansData();
+            loadIzinData();
+            loadBorcData();
+            loadMaasOdemeData();
+            updateSummary();
+            
+
+            
+            // ESC tuşu ile modal kapatma
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    const openModals = document.querySelectorAll('.modal[style*="display: block"]');
+                    if (openModals.length > 0) {
+                        const lastOpenModal = openModals[openModals.length - 1];
+                        lastOpenModal.style.display = 'none';
+                        
+                        // Form'ları temizle
+                        if (lastOpenModal.id === 'personelModal') {
+                            document.getElementById('personelForm').reset();
+                            editingId = null;
+                        } else if (lastOpenModal.id === 'avansModal') {
+                            document.getElementById('avansForm').reset();
+                        } else if (lastOpenModal.id === 'izinModal') {
+                            document.getElementById('izinForm').reset();
+                        } else if (lastOpenModal.id === 'borcModal') {
+                            document.getElementById('borcForm').reset();
+                        } else if (lastOpenModal.id === 'maasOdemeModal') {
+                            document.getElementById('yarimaasForm').reset();
+                            document.getElementById('kalanmaasForm').reset();
+                        }
+                    }
+                }
+            });
+        });
+        
+        // Ana sayfaya dön
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+        
+
+        
+        // Çarpı butonlarını ayarla
+
+        
+
+        
+
+        
+        // Modal aç
+        function openAddModal() {
+            editingId = null;
+            document.getElementById('modalTitle').textContent = 'Yeni Personel Ekle';
+            document.getElementById('personelForm').reset();
+            document.getElementById('personelModal').style.display = 'block';
+        }
+        
+        // Modal kapat
+        function closeModal() {
+            console.log('🔴 closeModal çağrıldı');
+            const modal = document.getElementById('personelModal');
+            if (modal) {
+                modal.style.display = 'none';
+                editingId = null;
+                console.log('✅ Personel modal kapatıldı');
+            } else {
+                console.log('❌ Personel modal bulunamadı');
+            }
+        }
+        
+        // Avans modal aç
+        function openAvansModal() {
+            populatePersonelSelect('avansPersonel');
+            document.getElementById('avansForm').reset();
+            document.getElementById('avansTarihi').value = new Date().toISOString().split('T')[0];
+            document.getElementById('avansModal').style.display = 'block';
+        }
+        
+        // Avans modal kapat
+        function closeAvansModal() {
+            console.log('🔴 closeAvansModal çağrıldı');
+            const modal = document.getElementById('avansModal');
+            if (modal) {
+                modal.style.display = 'none';
+                console.log('✅ Avans modal kapatıldı');
+            } else {
+                console.log('❌ Avans modal bulunamadı');
+            }
+        }
+        
+        // İzin modal aç
+        function openIzinModal() {
+            populatePersonelSelect('izinPersonel');
+            document.getElementById('izinForm').reset();
+            document.getElementById('izinBaslangic').value = new Date().toISOString().split('T')[0];
+            document.getElementById('izinBitis').value = new Date().toISOString().split('T')[0];
+            document.getElementById('izinModal').style.display = 'block';
+        }
+        
+        // İzin modal kapat
+        function closeIzinModal() {
+            console.log('🔴 closeIzinModal çağrıldı');
+            const modal = document.getElementById('izinModal');
+            if (modal) {
+                modal.style.display = 'none';
+                console.log('✅ İzin modal kapatıldı');
+            } else {
+                console.log('❌ İzin modal bulunamadı');
+            }
+        }
+        
+        // Borç modal aç
+        function openBorcModal() {
+            populatePersonelSelect('borcPersonel');
+            document.getElementById('borcForm').reset();
+            document.getElementById('borcTarihi').value = new Date().toISOString().split('T')[0];
+            document.getElementById('borcModal').style.display = 'block';
+        }
+        
+        // Borç modal kapat
+        function closeBorcModal() {
+            console.log('🔴 closeBorcModal çağrıldı');
+            const modal = document.getElementById('borcModal');
+            if (modal) {
+                modal.style.display = 'none';
+                console.log('✅ Borç modal kapatıldı');
+            } else {
+                console.log('❌ Borç modal bulunamadı');
+            }
+        }
+        
+        // Maaş ödeme modal aç
+        function openMaasOdemeModal() {
+            // Varsayılan değerleri ayarla
+            const currentDate = new Date();
+            document.getElementById('yarimaasYil').value = currentDate.getFullYear();
+            document.getElementById('yarimaasAy').value = currentDate.getMonth() + 1;
+            document.getElementById('yarimaasTarih').value = currentDate.toISOString().split('T')[0];
+            
+            document.getElementById('kalanmaasYil').value = currentDate.getFullYear();
+            document.getElementById('kalanmaasAy').value = currentDate.getMonth() + 1;
+            document.getElementById('kalanmaasTarih').value = currentDate.toISOString().split('T')[0];
+            
+            // İlk tab'ı göster
+            showTab('yarimaas');
+            
+            // Personel listelerini güncelle
+            updateYarimaasPersonelList();
+            updateKalanMaasBilgileri();
+            
+            document.getElementById('maasOdemeModal').style.display = 'block';
+        }
+        
+        // Maaş ödeme modal kapat
+        function closeMaasOdemeModal() {
+            console.log('🔴 closeMaasOdemeModal çağrıldı');
+            const modal = document.getElementById('maasOdemeModal');
+            if (modal) {
+                modal.style.display = 'none';
+                console.log('✅ Maaş ödeme modal kapatıldı');
+            } else {
+                console.log('❌ Maaş ödeme modal bulunamadı');
+            }
+        }
+        
+        // Tab gösterme fonksiyonu
+        function showTab(tabName) {
+            // Tüm tab'ları gizle
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Seçilen tab'ı göster
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // 15'lik yarı maaş personel listesini güncelle
+        function updateYarimaasPersonelList() {
+            const container = document.getElementById('yarimaasPersonelList');
+            container.innerHTML = '';
+            
+            personelList.forEach(personel => {
+                    const toplamAvans = avansList
+                    .filter(avans => avans.personelId === personel.id)
+                        .reduce((sum, avans) => sum + avans.tutar, 0);
+                    
+                // Sadece 1-15 arası ücretsiz izinleri düş (15'lik maaştan)
+                    const ucretsizIzinKesintisi = izinList
+                    .filter(izin => 
+                        izin.personelId === personel.id && 
+                        izin.tur === 'Ücretsiz İzin' && 
+                        izin.izinDonemi === 'yarimaas'
+                    )
+                        .reduce((sum, izin) => sum + (izin.toplamDusulecekMaas || 0), 0);
+                    
+                    const netMaas = personel.maas - toplamAvans - ucretsizIzinKesintisi;
+                    const yarimMaas = netMaas / 2;
+                    
+                const item = document.createElement('div');
+                item.className = 'personel-summary-item';
+                item.innerHTML = `
+                    <span class="name">${personel.adSoyad}</span>
+                    <span class="amount">${yarimMaas.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</span>
+                `;
+                container.appendChild(item);
+            });
+        }
+        
+        // Kalan maaş bilgilerini güncelle
+        function updateKalanMaasBilgileri() {
+            const ay = document.getElementById('kalanmaasAy').value;
+            const yil = document.getElementById('kalanmaasYil').value;
+            
+            if (!ay || !yil) return;
+            
+            const container = document.getElementById('kalanmaasPersonelList');
+            container.innerHTML = '';
+            
+            personelList.forEach(personel => {
+                const toplamAvans = avansList
+                    .filter(avans => avans.personelId === personel.id)
+                    .reduce((sum, avans) => sum + avans.tutar, 0);
+                
+                // Sadece 16-30 arası ücretsiz izinleri düş (kalan maaştan)
+                const ucretsizIzinKesintisi = izinList
+                    .filter(izin => 
+                        izin.personelId === personel.id && 
+                        izin.tur === 'Ücretsiz İzin' && 
+                        izin.izinDonemi === 'kalanmaas'
+                    )
+                    .reduce((sum, izin) => sum + (izin.toplamDusulecekMaas || 0), 0);
+                
+                const netMaas = personel.maas - toplamAvans - ucretsizIzinKesintisi;
+                
+                // Bu ay için yapılan 15'lik ödemeleri bul
+                const yarimaasOdemeleri = maasOdemeList.filter(odeme => 
+                    odeme.personelId === personel.id && 
+                    odeme.ay == ay && 
+                    odeme.yil == yil &&
+                    odeme.tur === 'yarimaas'
+                );
+                
+                const toplamYarimaas = yarimaasOdemeleri.reduce((sum, odeme) => sum + odeme.tutar, 0);
+                const kalanMaas = netMaas - toplamYarimaas;
+                
+                const item = document.createElement('div');
+                item.className = 'personel-summary-item';
+                item.innerHTML = `
+                    <span class="name">${personel.adSoyad}</span>
+                    <span class="amount">${kalanMaas.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</span>
+                `;
+                container.appendChild(item);
+            });
+        }
+        
+        // Tüm maaş verisini sıfırla (avans, izin, maaş ödemeleri)
+        async function resetTumMaasVerisi() {
+            const toplamAvans = avansList.reduce((sum, avans) => sum + avans.tutar, 0);
+            const toplamIzin = izinList.filter(izin => izin.tur === 'Ücretsiz İzin').reduce((sum, izin) => sum + (izin.toplamDusulecekMaas || 0), 0);
+            const toplamMaasOdeme = maasOdemeList.reduce((sum, odeme) => sum + odeme.tutar, 0);
+            const toplamBorc = borcList.reduce((sum, borc) => sum + borc.tutar, 0);
+            
+            const onayMesaji = `TÜM MAAŞ VERİSİNİ SIFIRLAMAK istediğinizden emin misiniz?\n\n` +
+                `📊 SIFIRLANACAK VERİLER:\n` +
+                `• Avanslar: ${avansList.length} adet (${toplamAvans.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })})\n` +
+                `• Ücretsiz İzinler: ${izinList.filter(izin => izin.tur === 'Ücretsiz İzin').length} adet (${toplamIzin.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })})\n` +
+                `• Maaş Ödemeleri: ${maasOdemeList.length} adet (${toplamMaasOdeme.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })})\n` +
+                `• Borçlar: ${borcList.length} adet (${toplamBorc.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })})\n\n` +
+                `⚠️  DİKKAT: Bu işlem TÜM maaş verilerini silecek ve geri alınamaz!\n` +
+                `🔄 Sistem başlangıç durumuna dönecek.`;
+            
+            if (confirm(onayMesaji)) {
+                try {
+                    console.log('🗑️ Maaş verisi sıfırlama işlemi başlatıldı');
+                    
+                    // Backend API'ye DELETE isteği gönder
+                    const response = await fetch(`${API_BASE_URL}/maas-verisi-sifirla`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    });
+                    
+                    console.log('📡 Backend yanıtı:', response.status, response.statusText);
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        console.log('✅ Maaş verisi sıfırlama başarılı:', result);
+                        
+                        // Frontend verilerini temizle
+                        avansList = [];
+                        izinList = [];
+                        maasOdemeList = [];
+                        borcList = [];
+                        
+                        // Verileri kaydet
+                        saveAvansData();
+                        saveIzinData();
+                        saveMaasOdemeData();
+                        saveBorcData();
+                        
+                        // Tabloyu ve özeti güncelle
+                        renderPersonelTable();
+                        updateSummary();
+                        
+                        showMessage(`✅ Tüm maaş verisi başarıyla sıfırlandı!\n\n` +
+                            `🗑️  Silinen kayıtlar:\n` +
+                            `• ${result.data.silinen_avanslar} avans\n` +
+                            `• ${result.data.silinen_izinler} izin\n` +
+                            `• ${result.data.silinen_maas_odemeleri} maaş ödemesi\n` +
+                            `• ${result.data.silinen_borclar} borç\n\n` +
+                            `🔄 Sistem başlangıç durumuna döndü!`, 'success');
+                    } else {
+                        const errorResult = await response.json();
+                        console.error('❌ Maaş verisi sıfırlama başarısız:', errorResult);
+                        showMessage(`❌ Maaş verisi sıfırlanamadı: ${errorResult.detail}`, 'error');
+                    }
+                } catch (error) {
+                    console.error('❌ Maaş verisi sıfırlama hatası:', error);
+                    showMessage(`❌ Maaş verisi sıfırlanırken hata oluştu: ${error.message}`, 'error');
+                }
+            }
+        }
+        
+        // Personel select'i doldur
+        function populatePersonelSelect(selectId) {
+            const select = document.getElementById(selectId);
+            select.innerHTML = '<option value="">Personel seçin...</option>';
+            
+            personelList.forEach(personel => {
+                const option = document.createElement('option');
+                option.value = personel.id;
+                option.textContent = (personel.ad_soyad || personel.adSoyad || '');
+                select.appendChild(option);
+            });
+        }
+        
+        // Personel düzenle
+        function editPersonel(id) {
+            const personel = personelList.find(p => p.id === id);
+            if (personel) {
+                editingId = id;
+                document.getElementById('modalTitle').textContent = 'Personel Düzenle';
+                document.getElementById('adSoyad').value = (personel.ad_soyad || personel.adSoyad || '');
+                document.getElementById('pozisyon').value = personel.pozisyon;
+                document.getElementById('maas').value = personel.maas.toLocaleString('tr-TR', { 
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 2,
+                    useGrouping: true
+                }) + '₺';
+                document.getElementById('baslangicTarihi').value = (personel.baslangic_tarihi || personel.baslangicTarihi || '');
+                document.getElementById('email').value = personel.email || '';
+                document.getElementById('telefon').value = personel.telefon || '';
+
+
+                document.getElementById('notlar').value = personel.notlar || '';
+                document.getElementById('personelModal').style.display = 'block';
+            }
+        }
+        
+        // Personel sil
+        async function deletePersonel(id) {
+            console.log('🗑️ Personel silme işlemi başlatıldı:', id);
+            
+            if (confirm('Bu personeli silmek istediğinizden emin misiniz?')) {
+                try {
+                    console.log('🔍 Backend API\'ye DELETE isteği gönderiliyor...');
+                    
+                    const response = await fetch(`${API_BASE_URL}/personel/${id}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    });
+                    
+                    console.log('📡 Backend yanıtı:', response.status, response.statusText);
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        console.log('✅ Silme başarılı:', result);
+                        
+                        // Verileri yeniden yükle
+                        console.log('🔄 Personel verileri yeniden yükleniyor...');
+                        await loadPersonelData();
+                        
+                        console.log('📊 Özet güncelleniyor...');
+                        updateSummary();
+                        
+                        showMessage('Personel başarıyla silindi!', 'success');
+                        console.log('✅ Personel silme işlemi tamamlandı');
+                    } else {
+                        const errorData = await response.json();
+                        console.error('❌ Backend hatası:', errorData);
+                        showMessage(`Personel silinirken hata oluştu: ${errorData.detail || 'Bilinmeyen hata'}`, 'error');
+                    }
+                } catch (error) {
+                    console.error('❌ Personel silme hatası:', error);
+                    showMessage('İşlem sırasında hata oluştu!', 'error');
+                }
+            } else {
+                console.log('❌ Personel silme işlemi iptal edildi');
+            }
+        }
+
+        
+        // Personel detaylarını göster
+        function showPersonelDetails(id) {
+            const personel = personelList.find(p => p.id === id);
+            if (!personel) return;
+            
+            // Personelin avanslarını bul
+            const personelAvanslari = avansList.filter(avans => avans.personelId === id);
+            const toplamAvans = personelAvanslari.reduce((sum, a) => sum + a.tutar, 0);
+            
+            // Personelin izinlerini bul
+            const personelIzinleri = izinList.filter(izin => izin.personelId === id);
+            const ucretsizIzinKesintisi = personelIzinleri
+                .filter(izin => izin.tur === 'Ücretsiz İzin')
+                .reduce((sum, izin) => sum + (izin.toplamDusulecekMaas || 0), 0);
+            
+            const netMaas = personel.maas - toplamAvans - ucretsizIzinKesintisi;
+            
+            // Detay modalını oluştur
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 800px; max-height: 80vh; overflow-y: auto;">
+                    <span class="close" onclick="this.parentElement.parentElement.remove()">&times;</span>
+                    <h2>👤 ${personel.adSoyad} - Detay Bilgileri</h2>
+                    
+                    <div class="personel-detail-section">
+                        <h3>📋 Genel Bilgiler</h3>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <strong>Pozisyon:</strong> ${personel.pozisyon}
+                </div>
+                            <div class="detail-item">
+                                <strong>Brüt Maaş:</strong> ${personel.maas.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}
+                            </div>
+                            <div class="detail-item">
+                                <strong>Toplam Avans:</strong> ${toplamAvans.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}
+                            </div>
+                            <div class="detail-item">
+                                <strong>İzin Kesintisi:</strong> ${ucretsizIzinKesintisi.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}
+                            </div>
+                            <div class="detail-item">
+                                <strong>Net Maaş:</strong> ${netMaas.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}
+                            </div>
+
+                        </div>
+                    </div>
+                    
+                    ${personelAvanslari.length > 0 ? `
+                        <div class="personel-detail-section">
+                            <h3>💰 Avans Detayları</h3>
+                            <div class="table-container" style="margin: 20px 0;">
+                                <table>
+                        <thead>
+                                        <tr>
+                                            <th>Tarih</th>
+                                            <th>Tutar</th>
+                                            <th>Açıklama</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                                        ${personelAvanslari.map(avans => `
+                                            <tr>
+                                                <td>${new Date(avans.tarih).toLocaleDateString('tr-TR')}</td>
+                                                <td>${avans.tutar.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</td>
+                                                <td>${avans.aciklama || '-'}</td>
+                        </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    ${personelIzinleri.length > 0 ? `
+                        <div class="personel-detail-section">
+                            <h3>🏖️ İzin Detayları</h3>
+                            <div class="table-container" style="margin: 20px 0;">
+                                <table>
+                        <thead>
+                                        <tr>
+                                            <th>Tür</th>
+                                            <th>Başlangıç</th>
+                                            <th>Bitiş</th>
+                                            <th>Gün</th>
+                                            <th>Kesinti</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                                        ${personelIzinleri.map(izin => {
+                    const baslangic = new Date(izin.baslangic);
+                    const bitis = new Date(izin.bitis);
+                    const gunSayisi = Math.ceil((bitis - baslangic) / (1000 * 60 * 60 * 24)) + 1;
+                    const kesinti = izin.tur === 'Ücretsiz İzin' ? (izin.toplamDusulecekMaas || 0) : 0;
+                    
+                                            return `
+                                                <tr>
+                                                    <td>${izin.tur}</td>
+                                                    <td>${baslangic.toLocaleDateString('tr-TR')}</td>
+                                                    <td>${bitis.toLocaleDateString('tr-TR')}</td>
+                                                    <td>${gunSayisi} gün</td>
+                                                    <td>${kesinti > 0 ? kesinti.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' }) : '-'}</td>
+                        </tr>
+                    `;
+                                        }).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Modal dışına tıklandığında kapat
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
+            
+            // Çarpı butonuna tıklandığında modal'ı kapat
+            const closeBtn = modal.querySelector('.close');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function() {
+                    modal.remove();
+                });
+            }
+        }
+        
+        // Form submit
+        document.getElementById('personelForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const personelData = {
+                ad_soyad: document.getElementById('adSoyad').value,
+                pozisyon: document.getElementById('pozisyon').value,
+                maas: parseFormattedMaaş(document.getElementById('maas').value),
+                baslangic_tarihi: document.getElementById('baslangicTarihi').value,
+                email: document.getElementById('email').value,
+                telefon: document.getElementById('telefon').value,
+                notlar: document.getElementById('notlar').value
+            };
+            
+            try {
+                if (editingId) {
+                    // Düzenleme
+                    const response = await fetch(`${API_BASE_URL}/personel/${editingId}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(personelData)
+                    });
+                    
+                    if (response.ok) {
+                        showMessage('Personel başarıyla güncellendi!', 'success');
+                    } else {
+                        showMessage('Personel güncellenirken hata oluştu!', 'error');
+                    }
+                } else {
+                    // Yeni ekleme
+                    const response = await fetch(`${API_BASE_URL}/personel/`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(personelData)
+                    });
+                    
+                    if (response.ok) {
+                        showMessage('Personel başarıyla eklendi!', 'success');
+                    } else {
+                        const errorResult = await response.json();
+                        console.error('❌ Personel ekleme hatası:', errorResult);
+                        showMessage(`❌ Personel eklenirken hata oluştu: ${errorResult.detail || 'Bilinmeyen hata'}`, 'error');
+                    }
+                }
+                
+                // Verileri yeniden yükle
+                await loadPersonelData();
+                updateSummary();
+                closeModal();
+                
+            } catch (error) {
+                console.error('Personel işlemi sırasında hata:', error);
+                showMessage('İşlem sırasında hata oluştu!', 'error');
+            }
+        });
+        
+        // Avans form submit
+        document.getElementById('avansForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const personelId = parseInt(document.getElementById('avansPersonel').value);
+            const tutar = parseFormattedMaaş(document.getElementById('avansTutari').value);
+            const tarih = document.getElementById('avansTarihi').value;
+            const aciklama = document.getElementById('avansAciklama').value;
+            
+            if (!personelId) {
+                showMessage('Lütfen bir personel seçin!', 'error');
+                return;
+            }
+            if (!tutar || tutar <= 0) {
+                showMessage('Geçerli bir avans tutarı girin!', 'error');
+                return;
+            }
+            if (!tarih) {
+                showMessage('Lütfen bir tarih seçin!', 'error');
+                return;
+            }
+            
+            try {
+                const payload = {
+                    personel_id: personelId,
+                    tutar: tutar,
+                    tarih: tarih,
+                    aciklama: aciklama
+                };
+                const response = await fetch(`${API_BASE_URL}/avanslar/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) {
+                    const text = await response.text();
+                    throw new Error(`Sunucu hatası: ${response.status} ${text}`);
+                }
+                const result = await response.json();
+                if (!result.success) {
+                    throw new Error('Avans oluşturma başarısız');
+                }
+                
+                // Local state'i de güncelle (UI hesaplamaları için)
+                avansList.push({
+                    personelId: personelId,
+                    tutar: tutar,
+                    tarih: tarih,
+                    aciklama: aciklama,
+                    id: (result.data && result.data.id) ? result.data.id : Date.now()
+                });
+                saveAvansData();
+                
+                closeAvansModal();
+                showMessage('Avans başarıyla eklendi!', 'success');
+                
+                // Backend toplamlarını yenile
+                await loadPersonelData();
+                await updateSummary();
+            } catch (err) {
+                console.error('Avans eklenirken hata:', err);
+                showMessage('Avans eklenemedi. Lütfen tekrar deneyin.', 'error');
+            }
+        });
+        
+        // İzin form submit
+        document.getElementById('izinForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const personelId = parseInt(document.getElementById('izinPersonel').value);
+            const baslangic = document.getElementById('izinBaslangic').value;
+            const bitis = document.getElementById('izinBitis').value;
+            const tur = document.getElementById('izinTuru').value;
+            const aciklama = document.getElementById('izinAciklama').value;
+            
+            // Personel bilgilerini al
+            const personel = personelList.find(p => p.id === personelId);
+            if (!personel) {
+                showMessage('Personel bulunamadı!', 'error');
+                return;
+            }
+            
+            if (!baslangic || !bitis) {
+                showMessage('Lütfen izin tarihlerini seçin!', 'error');
+                return;
+            }
+            
+            // İzin gün sayısını hesapla
+            const baslangicDate = new Date(baslangic);
+            const bitisDate = new Date(bitis);
+            const gunSayisi = Math.ceil((bitisDate - baslangicDate) / (1000 * 60 * 60 * 24)) + 1;
+            
+            // Ücretsiz izin ise maaş kesintisini hesapla
+            let toplamDusulecekMaas = 0;
+            let izinDonemi = '';
+            
+            if (tur === 'Ücretsiz İzin') {
+                // Günlük maaş hesapla (aylık maaş / 30 gün)
+                const gunlukMaas = personel.maas / 30;
+                toplamDusulecekMaas = gunlukMaas * gunSayisi;
+                
+                // İzin hangi dönemde olduğunu belirle
+                const gun = baslangicDate.getDate();
+                izinDonemi = gun <= 15 ? 'yarimaas' : 'kalanmaas';
+            }
+            
+            try {
+                const payload = {
+                    personel_id: personelId,
+                    baslangic: baslangic,
+                    bitis: bitis,
+                    tur: tur,
+                    aciklama: aciklama,
+                    gun_sayisi: gunSayisi,
+                    toplam_dusulecek_maas: toplamDusulecekMaas,
+                    izin_donemi: izinDonemi
+                };
+                const response = await fetch(`${API_BASE_URL}/izinler/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) {
+                    const text = await response.text();
+                    throw new Error(`Sunucu hatası: ${response.status} ${text}`);
+                }
+                const result = await response.json();
+                if (!result.success) {
+                    throw new Error('İzin oluşturma başarısız');
+                }
+                
+                // Local state'i de güncelle (UI hesaplamaları için)
+                izinList.push({
+                    personelId: personelId,
+                    baslangic: baslangic,
+                    bitis: bitis,
+                    tur: tur,
+                    aciklama: aciklama,
+                    gunSayisi: gunSayisi,
+                    toplamDusulecekMaas: toplamDusulecekMaas,
+                    izinDonemi: izinDonemi,
+                    id: (result.data && result.data.id) ? result.data.id : Date.now()
+                });
+                saveIzinData();
+                
+                closeIzinModal();
+                if (tur === 'Ücretsiz İzin') {
+                    showMessage(`Ücretsiz izin eklendi! ${gunSayisi} gün için ${toplamDusulecekMaas.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })} kesinti yapılacak. İzin ${izinDonemi === 'yarimaas' ? '15\'lik maaştan' : 'kalan maaştan'} düşülecek.`, 'success');
+                } else {
+                    showMessage('İzin başarıyla eklendi!', 'success');
+                }
+                
+                // Backend toplamlarını yenile
+                await loadPersonelData();
+                await updateSummary();
+            } catch (err) {
+                console.error('İzin eklenirken hata:', err);
+                showMessage('İzin eklenemedi. Lütfen tekrar deneyin.', 'error');
+            }
+        });
+        
+        // Borç form submit
+        document.getElementById('borcForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const personelId = parseInt(document.getElementById('borcPersonel').value);
+            const tutarStr = document.getElementById('borcTutari').value;
+            const tarih = document.getElementById('borcTarihi').value;
+            const aciklama = document.getElementById('borcAciklama').value;
+            
+            // Tutarı parse et
+            const tutar = parseFormattedMaaş(tutarStr);
+            
+            if (!tutar || tutar <= 0) {
+                showMessage('Geçerli bir borç tutarı girin!', 'error');
+                return;
+            }
+            if (!personelId) {
+                showMessage('Lütfen bir personel seçin!', 'error');
+                return;
+            }
+            if (!tarih) {
+                showMessage('Lütfen bir tarih seçin!', 'error');
+                return;
+            }
+            
+            // Personel bilgilerini al
+            const personel = personelList.find(p => p.id === personelId);
+            if (!personel) {
+                showMessage('Personel bulunamadı!', 'error');
+                return;
+            }
+            
+            try {
+                const payload = {
+                    personel_id: personelId,
+                    tutar: tutar,
+                    tarih: tarih,
+                    aciklama: aciklama
+                };
+                const response = await fetch(`${API_BASE_URL}/borclar/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) {
+                    const text = await response.text();
+                    throw new Error(`Sunucu hatası: ${response.status} ${text}`);
+                }
+                const result = await response.json();
+                if (!result.success) {
+                    throw new Error('Borç oluşturma başarısız');
+                }
+                
+                // Local state'i de güncelle (UI hesaplamaları için)
+                borcList.push({
+                    personelId: personelId,
+                    tutar: tutar,
+                    tarih: tarih,
+                    aciklama: aciklama,
+                    id: (result.data && result.data.id) ? result.data.id : Date.now()
+                });
+                saveBorcData();
+                
+                closeBorcModal();
+                showMessage(`${(personel.ad_soyad || personel.adSoyad)} için ${tutar.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })} borç başarıyla eklendi!`, 'success');
+                
+                // Backend toplamlarını yenile
+                await loadPersonelData();
+                await updateSummary();
+            } catch (err) {
+                console.error('Borç eklenirken hata:', err);
+                showMessage('Borç eklenemedi. Lütfen tekrar deneyin.', 'error');
+            }
+        });
+        
+        // Maaş formatla (Türk Lirası formatında) - Binlik ayraç, kuruş ve ₺ sembolü
+        function formatMaaş(input, addSymbol = false) {
+            // Mevcut değeri al
+            let value = input.value;
+            
+            // Eğer boşsa hiçbir şey yapma
+            if (value === '') {
+                return;
+            }
+            
+            // Sadece rakam ve virgül karakterlerini al (nokta ve ₺ hariç)
+            let cleanValue = value.replace(/[^\d,]/g, '');
+            
+            // Eğer temizlenmiş değer boşsa, input'u temizle
+            if (cleanValue === '') {
+                input.value = '';
+                return;
+            }
+            
+            // Virgül varsa decimal kısmını ayır
+            let integerPart = cleanValue;
+            let decimalPart = '';
+            
+            if (cleanValue.includes(',')) {
+                const parts = cleanValue.split(',');
+                integerPart = parts[0];
+                decimalPart = parts[1] ? parts[1].substring(0, 2) : ''; // Max 2 hane kuruş
+            }
+            
+            // Çok büyük sayılar için bilimsel notasyon kontrolü
+            if (integerPart.length > 15) {
+                const num = parseFloat(integerPart);
+                if (!isNaN(num) && isFinite(num)) {
+                    input.value = num.toLocaleString('tr-TR', { 
+                        style: 'currency',
+                        currency: 'TRY',
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 2
+                    });
+                    return;
+                }
+            }
+            
+            // Integer kısmına binlik ayraç ekle
+            let formattedInteger = '';
+            if (integerPart) {
+                formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            }
+            
+            // Formatlanmış değeri oluştur
+            let formattedValue = formattedInteger;
+            if (decimalPart) {
+                formattedValue += ',' + decimalPart;
+            }
+            
+            // ₺ sembolü ekle (eğer isteniyorsa)
+            if (addSymbol && formattedValue !== '') {
+                formattedValue += '₺';
+            }
+            
+            input.value = formattedValue;
+        }
+        
+        // Maaş validasyonu - Türk Lirası formatı desteği
+        function validateMaaş(input) {
+            // Türk Lirası formatını temizle:
+            // - ₺ sembolünü kaldır
+            // - Binlik ayraçları (nokta) kaldır
+            // - Kuruş ayracını (virgül) nokta yap
+            let value = input.value.toString().replace(/₺/g, '').trim();
+            
+            // Parse edilen değeri al
+            const cleanValue = parseFormattedMaaş(input.value);
+            value = cleanValue.toString();
+            
+            // Boş değer kontrolü
+            if (input.value.trim() === '' || cleanValue === 0) {
+                input.setCustomValidity('Maaş tutarı boş olamaz');
+                return false;
+            }
+            
+            // Sayı kontrolü
+            if (isNaN(cleanValue)) {
+                input.setCustomValidity('Lütfen geçerli bir sayı girin');
+                return false;
+            }
+            
+            // Negatif sayı kontrolü
+            if (cleanValue < 0) {
+                input.setCustomValidity('Maaş tutarı negatif olamaz');
+                return false;
+            }
+            
+            // Sonsuz sayı kontrolü
+            if (!isFinite(cleanValue)) {
+                input.setCustomValidity('Maaş tutarı çok büyük');
+                return false;
+            }
+            
+            // Başarılı validasyon
+            input.setCustomValidity('');
+            return true;
+        }
+        
+        // Formatlanmış maaşı sayıya çevir - Türk Lirası formatı desteği
+        function parseFormattedMaaş(value) {
+            if (!value) return 0;
+            
+            // Türk Lirası formatını temizle:
+            // - ₺ sembolünü kaldır
+            // - Binlik ayraçları (nokta) kaldır
+            // - Kuruş ayracını (virgül) nokta yap
+            let cleanValue = value.toString().replace(/₺/g, '').trim();
+            
+            // Virgül varsa decimal ayracı olarak nokta yap
+            if (cleanValue.includes(',')) {
+                const parts = cleanValue.split(',');
+                const integerPart = parts[0].replace(/\./g, ''); // Binlik noktaları kaldır
+                const decimalPart = parts[1] || '0';
+                cleanValue = integerPart + '.' + decimalPart;
+            } else {
+                // Sadece integer varsa binlik noktalarını kaldır
+                cleanValue = cleanValue.replace(/\./g, '');
+            }
+            
+            // Çok büyük sayılar için özel işlem
+            const num = parseFloat(cleanValue);
+            
+            // NaN kontrolü
+            if (isNaN(num)) {
+                return 0;
+            }
+            
+            // Sayı çok büyükse ve bilimsel notasyonda ise
+            if (num > 1e15) {
+                // Bilimsel notasyonu normal sayıya çevir
+                return Number(num);
+            }
+            
+            return num;
+        }
+        
+        // 15'lik yarı maaş form submit
+        document.getElementById('yarimaasForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const ay = parseInt(document.getElementById('yarimaasAy').value);
+            const yil = parseInt(document.getElementById('yarimaasYil').value);
+            const tarih = document.getElementById('yarimaasTarih').value;
+            const aciklama = document.getElementById('yarimaasAciklama').value || '15\'lik yarı maaş ödemesi';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/personel/maas-odeme/yarimaas`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        ay: ay,
+                        yil: yil,
+                        tarih: tarih,
+                        aciklama: aciklama
+                    })
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    showMessage(result.message, 'success');
+                    
+                    // Verileri yeniden yükle
+                    await loadPersonelData();
+                    updateSummary();
+                    closeMaasOdemeModal();
+                } else {
+                    const errorData = await response.json();
+                    showMessage(errorData.detail || '15\'lik ödeme eklenirken hata oluştu!', 'error');
+                }
+                
+            } catch (error) {
+                console.error('15\'lik ödeme eklenirken hata:', error);
+                showMessage('İşlem sırasında hata oluştu!', 'error');
+            }
+        });
+        
+        // Kalan maaş form submit
+        document.getElementById('kalanmaasForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const ay = parseInt(document.getElementById('kalanmaasAy').value);
+            const yil = parseInt(document.getElementById('kalanmaasYil').value);
+            const tarih = document.getElementById('kalanmaasTarih').value;
+            const aciklama = document.getElementById('kalanmaasAciklama').value || 'Kalan maaş ödemesi';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/personel/maas-odeme/kalanmaas`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        ay: ay,
+                        yil: yil,
+                        tarih: tarih,
+                        aciklama: aciklama
+                    })
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    showMessage(result.message, 'success');
+                    
+                    // Verileri yeniden yükle
+                    await loadPersonelData();
+                    updateSummary();
+                    closeMaasOdemeModal();
+                } else {
+                    const errorData = await response.json();
+                    showMessage(errorData.detail || 'Kalan maaş ödemesi eklenirken hata oluştu!', 'error');
+                }
+                
+            } catch (error) {
+                console.error('Kalan maaş ödemesi eklenirken hata:', error);
+                showMessage('İşlem sırasında hata oluştu!', 'error');
+            }
+        });
+        
+        // Personel tablosunu render et
+        function renderPersonelTable() {
+            console.log('🎨 renderPersonelTable çağrıldı');
+            console.log('📋 Mevcut personel listesi:', personelList);
+            
+            const tbody = document.getElementById('personelTableBody');
+            if (!tbody) {
+                console.error('❌ personelTableBody elementi bulunamadı!');
+                return;
+            }
+            
+            console.log('🧹 Tablo temizleniyor...');
+            tbody.innerHTML = '';
+            
+            console.log('📝 Tablo satırları oluşturuluyor...');
+            personelList.forEach((personel, index) => {
+                console.log(`📝 Satır ${index + 1} oluşturuluyor:`, personel.ad_soyad);
+                
+                // Veritabanından gelen veri yapısını kullan
+                const toplamAvans = personel.toplam_avans || 0;
+                const ucretsizIzinKesintisi = personel.toplam_izin_kesintisi || 0;
+                const toplamBorc = personel.toplam_borc || 0;
+                const yarimaasOdemeleri = personel.yarimaas_odemeleri || 0;
+                const kalanmaasOdemeleri = personel.kalanmaas_odemeleri || 0;
+                
+                const netMaas = personel.maas - toplamAvans - ucretsizIzinKesintisi;
+                const kalanOdeme = netMaas - yarimaasOdemeleri - kalanmaasOdemeleri;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${personel.ad_soyad}</td>
+                    <td>${personel.pozisyon}</td>
+                    <td>${personel.maas.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</td>
+                    <td style="color: red;">${toplamAvans.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</td>
+                    <td>${ucretsizIzinKesintisi.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</td>
+                    <td style="color: #dc3545; font-weight: bold;">${toplamBorc.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</td>
+                    <td>${yarimaasOdemeleri.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</td>
+                    <td>${kalanmaasOdemeleri.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</td>
+                    <td>${kalanOdeme.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-small" onclick="editPersonel(${personel.id})">✏️</button>
+                            <button class="btn btn-small btn-secondary" onclick="showPersonelDetails(${personel.id})">👁️</button>
+                            <button class="btn btn-small btn-danger" onclick="deletePersonel(${personel.id})">🗑️</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+                console.log(`✅ Satır ${index + 1} eklendi:`, personel.ad_soyad);
+            });
+            
+            console.log(`✅ Tablo render edildi, toplam ${personelList.length} satır`);
+        }
+        
+        // API base URL
+        const API_BASE_URL = 'http://127.0.0.1:8000/api';
+        
+        // Veriyi PostgreSQL'den yükle
+        async function loadPersonelData() {
+            console.log('🔄 loadPersonelData çağrıldı');
+            try {
+                console.log('📡 API isteği gönderiliyor:', `${API_BASE_URL}/personel/`);
+                
+                const response = await fetch(`${API_BASE_URL}/personel/`);
+                console.log('📡 API yanıtı:', response.status, response.statusText);
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('📊 API sonucu:', result);
+                    
+                    if (result.success) {
+                        console.log('✅ Veri başarıyla alındı, personel sayısı:', result.data.length);
+                        personelList = result.data;
+                        console.log('📋 Personel listesi güncellendi:', personelList);
+                        
+                        console.log('🎨 Tablo render ediliyor...');
+                        renderPersonelTable();
+                        console.log('✅ Tablo render edildi');
+                    } else {
+                        console.error('❌ API başarısız:', result);
+                    }
+                } else {
+                    console.error('❌ HTTP hatası:', response.status, response.statusText);
+                }
+            } catch (error) {
+                console.error('❌ loadPersonelData hatası:', error);
+            }
+        }
+        
+        // Avans verilerini kaydet
+        function saveAvansData() {
+            localStorage.setItem('avansData', JSON.stringify(avansList));
+        }
+        
+        // Avans verilerini yükle
+        function loadAvansData() {
+            const saved = localStorage.getItem('avansData');
+            if (saved) {
+                avansList = JSON.parse(saved);
+            }
+        }
+        
+        // İzin verilerini kaydet
+        function saveIzinData() {
+            localStorage.setItem('izinData', JSON.stringify(izinList));
+        }
+        
+        // İzin verilerini yükle
+        function loadIzinData() {
+            const saved = localStorage.getItem('izinData');
+            if (saved) {
+                izinList = JSON.parse(saved);
+            }
+        }
+        
+        // Borç verilerini kaydet
+        function saveBorcData() {
+            localStorage.setItem('borcData', JSON.stringify(borcList));
+        }
+        
+        // Borç verilerini yükle
+        function loadBorcData() {
+            const saved = localStorage.getItem('borcData');
+            if (saved) {
+                borcList = JSON.parse(saved);
+            }
+        }
+        
+        // Maaş ödeme verilerini kaydet (şimdilik localStorage'dan)
+        function saveMaasOdemeData() {
+            localStorage.setItem('maasOdemeData', JSON.stringify(maasOdemeList));
+        }
+        
+        // Maaş ödeme verilerini yükle (şimdilik localStorage'dan)
+        function loadMaasOdemeData() {
+            const saved = localStorage.getItem('maasOdemeData');
+            if (saved) {
+                maasOdemeList = JSON.parse(saved);
+            }
+        }
+        
+        // Özet bilgileri güncelle
+        async function updateSummary() {
+            console.log('📊 updateSummary çağrıldı');
+            try {
+                console.log('📡 Özet API isteği gönderiliyor:', `${API_BASE_URL}/personel/ozet`);
+                
+                const response = await fetch(`${API_BASE_URL}/personel/ozet`);
+                console.log('📡 Özet API yanıtı:', response.status, response.statusText);
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('📊 Özet API sonucu:', result);
+                    
+                    if (result.success) {
+                        const data = result.data;
+                        console.log('📋 Özet verisi:', data);
+                        
+                        // HTML elementlerini güncelle
+                        const toplamPersonelEl = document.getElementById('toplamPersonel');
+                        const toplamMaasEl = document.getElementById('toplamMaas');
+                        const toplamAvansEl = document.getElementById('toplamAvans');
+                        const netOdemeEl = document.getElementById('netOdeme');
+                        
+                        if (toplamPersonelEl) toplamPersonelEl.textContent = data.toplam_personel;
+                        if (toplamMaasEl) toplamMaasEl.textContent = data.toplam_maas.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' });
+                        if (toplamAvansEl) toplamAvansEl.textContent = data.toplam_avans.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' });
+                        if (netOdemeEl) netOdemeEl.textContent = data.net_odeme.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' });
+                        
+                        console.log('✅ Özet güncellendi:', data);
+                    } else {
+                        console.error('❌ Özet API başarısız:', result);
+                    }
+                } else {
+                    console.error('❌ Özet HTTP hatası:', response.status, response.statusText);
+                }
+            } catch (error) {
+                console.error('❌ updateSummary hatası:', error);
+            }
+        }
+        
+        // Mesaj göster
+        function showMessage(message, type) {
+            const messageElement = document.getElementById(type === 'success' ? 'successMessage' : 'errorMessage');
+            messageElement.textContent = message;
+            messageElement.style.display = 'block';
+            
+            setTimeout(() => {
+                messageElement.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Modal dışına tıklandığında kapat
+        window.onclick = function(event) {
+            const personelModal = document.getElementById('personelModal');
+            const avansModal = document.getElementById('avansModal');
+            const izinModal = document.getElementById('izinModal');
+            const borcModal = document.getElementById('borcModal');
+            const maasOdemeModal = document.getElementById('maasOdemeModal');
+            
+            if (event.target === personelModal) {
+                closeModal();
+            }
+            if (event.target === avansModal) {
+                closeAvansModal();
+            }
+            if (event.target === izinModal) {
+                closeIzinModal();
+            }
+            if (event.target === borcModal) {
+                closeBorcModal();
+            }
+            if (event.target === maasOdemeModal) {
+                closeMaasOdemeModal();
+            }
+        }
+
+        
+        // Patron için maaş raporu çıktısı oluştur
+        function generatePatronRaporu() {
+            if (personelList.length === 0) {
+                showMessage('Rapor oluşturmak için en az bir personel ekleyin!', 'error');
+                return;
+            }
+            
+            const now = new Date();
+            const currentMonth = now.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
+            
+            // Rapor HTML'ini oluştur
+            let reportHTML = `
+                <!DOCTYPE html>
+                <html lang="tr">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>Maaş Raporu - ${currentMonth}</title>
+                    <style>
+                        body {
+                            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                            margin: 0;
+                            padding: 10px;
+                            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+                            color: #333;
+                        }
+                        .report-container {
+                            max-width: 1200px;
+                            margin: 0 auto;
+                            background: white;
+                            border-radius: 10px;
+                            padding: 15px;
+                            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+                        }
+                        .header {
+                            text-align: center;
+                            margin-bottom: 20px;
+                            border-bottom: 2px solid #667eea;
+                            padding-bottom: 15px;
+                        }
+                        .header h1 {
+                            color: #667eea;
+                            margin: 0;
+                            font-size: 1.8em;
+                            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+                        }
+                        .header p {
+                            color: #666;
+                            font-size: 1em;
+                            margin: 8px 0 0 0;
+                        }
+                        .summary-grid {
+                            display: grid;
+                            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+                            gap: 10px;
+                            margin-bottom: 15px;
+                        }
+                        .summary-card {
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            color: white;
+                            padding: 10px;
+                            border-radius: 8px;
+                            text-align: center;
+                            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+                        }
+                        .summary-card h3 {
+                            margin: 0 0 5px 0;
+                            font-size: 0.8em;
+                            opacity: 0.9;
+                        }
+                        .summary-card .value {
+                            font-size: 1.2em;
+                            font-weight: bold;
+                            margin: 0;
+                        }
+                        .table-container {
+                            background: white;
+                            border-radius: 8px;
+                            overflow: hidden;
+                            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+                            margin-bottom: 20px;
+                        }
+                        table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            font-size: 12px;
+                        }
+                        th {
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            color: white;
+                            padding: 8px 6px;
+                            text-align: left;
+                            font-weight: 700;
+                            text-transform: uppercase;
+                            letter-spacing: 0.3px;
+                            font-size: 12px;
+                        }
+                        td {
+                            padding: 6px 4px;
+                            border-bottom: 1px solid #eee;
+                            font-size: 12px;
+                        }
+                        tr:nth-child(even) {
+                            background-color: #f8f9ff;
+                        }
+                        tr:hover {
+                            background-color: #e8f0fe;
+                        }
+                        
+                        /* İsim sütunu - 1. sütun */
+                        td:first-child {
+                            font-weight: 700;
+                            font-size: 14px;
+                            color: #2c3e50;
+                            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+                            border-right: 2px solid #dee2e6;
+                        }
+                        
+                        /* Kalan Ödeme sütunu - son sütun */
+                        td:last-child {
+                            font-weight: 700;
+                            font-size: 14px;
+                            color: #e74c3c;
+                            background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%);
+                            border-left: 2px solid #feb2b2;
+                            text-align: center;
+                        }
+                        .currency {
+                            text-align: right;
+                            font-weight: 600;
+                        }
+                        .positive {
+                            color: #28a745;
+                        }
+                        .negative {
+                            color: #dc3545;
+                        }
+                        .footer {
+                            text-align: center;
+                            margin-top: 15px;
+                            padding-top: 10px;
+                            border-top: 1px solid #eee;
+                            color: #666;
+                        }
+                        .print-btn {
+                            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+                            color: white;
+                            border: none;
+                            padding: 8px 20px;
+                            border-radius: 20px;
+                            font-size: 14px;
+                            cursor: pointer;
+                            margin: 15px;
+                            box-shadow: 0 3px 10px rgba(40, 167, 69, 0.3);
+                            transition: all 0.3s ease;
+                        }
+                        .print-btn:hover {
+                            transform: translateY(-2px);
+                            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+                        }
+                        @media print {
+                            body { 
+                                background: white; 
+                                margin: 0;
+                                padding: 10px;
+                            }
+                            .print-btn { display: none; }
+                            .report-container {
+                                padding: 10px;
+                                box-shadow: none;
+                                border: 1px solid #ccc;
+                            }
+                            .summary-grid {
+                                gap: 8px;
+                                margin-bottom: 10px;
+                            }
+                            .summary-card {
+                                padding: 8px;
+                            }
+                            .table-container {
+                                margin-bottom: 15px;
+                            }
+                            th, td {
+                                padding: 4px 3px;
+                                font-size: 10px;
+                            }
+                            
+                            /* Print'te de isim ve kalan ödeme vurguları */
+                            td:first-child {
+                                font-weight: 700;
+                                font-size: 12px;
+                                background: #f8f9fa;
+                                border-right: 1px solid #dee2e6;
+                            }
+                            td:last-child {
+                                font-weight: 700;
+                                font-size: 12px;
+                                background: #fff5f5;
+                                border-left: 1px solid #feb2b2;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="report-container">
+                        <div class="summary-grid">
+                            <div class="summary-card">
+                                <h3>👥 Toplam Personel</h3>
+                                <p class="value">${personelList.length}</p>
+                            </div>
+                            <div class="summary-card">
+                                <h3>💵 Toplam Brüt Maaş</h3>
+                                <p class="value">${personelList.reduce((sum, p) => sum + p.maas, 0).toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</p>
+                            </div>
+                            <div class="summary-card">
+                                <h3>💰 Toplam Avans</h3>
+                                <p class="value">${avansList.reduce((sum, a) => sum + a.tutar, 0).toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</p>
+                            </div>
+                            <div class="summary-card">
+                                <h3>💸 Toplam Maaş Ödemeleri</h3>
+                                <p class="value">${maasOdemeList.reduce((sum, o) => sum + o.tutar, 0).toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</p>
+                            </div>
+                            <div class="summary-card">
+                                <h3>🎯 Net Ödenecek</h3>
+                                <p class="value">${document.getElementById('netOdeme').textContent}</p>
+                            </div>
+                            <div class="summary-card">
+                                <h3>💸 Toplam Borç</h3>
+                                <p class="value" style="color: #dc3545;">${borcList.reduce((sum, b) => sum + b.tutar, 0).toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>👤 Personel</th>
+                                        <th>💼 Pozisyon</th>
+                                        <th>💵 Brüt Maaş</th>
+                                        <th>💰 Avans</th>
+                                        <th>🚫 İzin Kesinti</th>
+                                        <th>💎 Net Maaş</th>
+                                        <th>💸 Borç</th>
+                                        <th>🏦 15'lik Ödeme</th>
+                                        <th>🏦 Kalan Maaş</th>
+                                        <th>💸 Kalan Ödeme</th>
+                                    </tr>
+                                </thead>
+                                <tbody>`;
+            
+            // Personel verilerini tabloya ekle
+            personelList.forEach(personel => {
+                const personelAvanslari = avansList.filter(avans => avans.personelId === personel.id);
+                const toplamAvans = personelAvanslari.reduce((sum, a) => sum + a.tutar, 0);
+                
+                const personelIzinleri = izinList.filter(izin => izin.personelId === personel.id);
+                const ucretsizIzinKesintisi = personelIzinleri
+                    .filter(izin => izin.tur === 'Ücretsiz İzin')
+                    .reduce((sum, izin) => sum + (izin.toplamDusulecekMaas || 0), 0);
+                
+                const netMaas = personel.maas - toplamAvans - ucretsizIzinKesintisi;
+                
+                const personelMaasOdemeleri = maasOdemeList.filter(odeme => odeme.personelId === personel.id);
+                const toplamYarimaas = personelMaasOdemeleri.filter(odeme => odeme.tur === 'yarimaas').reduce((sum, o) => sum + o.tutar, 0);
+                const toplamKalanmaas = personelMaasOdemeleri.filter(odeme => odeme.tur === 'kalanmaas').reduce((sum, o) => sum + o.tutar, 0);
+                const kalanOdeme = netMaas - toplamYarimaas - toplamKalanmaas;
+                
+                // Personelin toplam borcunu hesapla
+                const toplamBorc = borcList
+                    .filter(borc => borc.personelId === personel.id)
+                    .reduce((sum, borc) => sum + borc.tutar, 0);
+                
+                reportHTML += `
+                    <tr>
+                        <td><strong>${personel.adSoyad}</strong></td>
+                        <td>${personel.pozisyon}</td>
+                        <td class="currency">${personel.maas.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</td>
+                        <td class="currency ${toplamAvans > 0 ? 'negative' : ''}">${toplamAvans.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</td>
+                        <td class="currency ${ucretsizIzinKesintisi > 0 ? 'negative' : ''}">${ucretsizIzinKesintisi.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</td>
+                        <td class="currency positive">${netMaas.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</td>
+                        <td class="currency negative">${toplamBorc.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</td>
+                        <td class="currency">${toplamYarimaas.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</td>
+                        <td class="currency">${toplamKalanmaas.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</td>
+                        <td class="currency ${kalanOdeme > 0 ? 'positive' : kalanOdeme < 0 ? 'negative' : ''}">${kalanOdeme.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</td>
+                    </tr>`;
+            });
+            
+            reportHTML += `
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="footer">
+                            <button class="print-btn" onclick="window.print()">🖨️ Yazdır</button>
+                            <p><strong>Bu rapor ${now.toLocaleDateString('tr-TR')} tarihinde oluşturulmuştur.</strong></p>
+                            <p>© Personel Maaş Yönetim Sistemi</p>
+                        </div>
+                    </div>
+                </body>
+                </html>`;
+            
+            // Yeni pencerede raporu aç
+            const reportWindow = window.open('', '_blank', 'width=1200,height=800,scrollbars=yes,resizable=yes');
+            reportWindow.document.write(reportHTML);
+            reportWindow.document.close();
+            reportWindow.focus();
+            
+            showMessage('Patron raporu başarıyla oluşturuldu!', 'success');
+        }
+        
+        // Test fonksiyonu - silme işlemini test et
+        async function testDeleteFunction() {
+            console.log('🧪 Test fonksiyonu başlatıldı');
+            
+            if (personelList.length === 0) {
+                showMessage('Test edilecek personel bulunamadı!', 'error');
+                return;
+            }
+            
+            const testPersonel = personelList[0];
+            console.log('🧪 Test edilecek personel:', testPersonel);
+            
+            if (confirm(`"${testPersonel.ad_soyad}" adlı personeli test amaçlı silmek istediğinizden emin misiniz?\n\nBu sadece bir testtir!`)) {
+                console.log('🧪 Test silme işlemi başlatılıyor...');
+                await deletePersonel(testPersonel.id);
+            }
+        }
+        
+        // Verileri yenile
+        async function refreshData() {
+            console.log('🔄 refreshData çağrıldı');
+            showMessage('Veriler yenileniyor...', 'success');
+            
+            try {
+                await loadPersonelData();
+                await updateSummary();
+                showMessage('Veriler başarıyla yenilendi!', 'success');
+            } catch (error) {
+                console.error('❌ Veri yenileme hatası:', error);
+                showMessage('Veri yenilenirken hata oluştu!', 'error');
+            }
+        }
+    </script>
+</body>
+</html>

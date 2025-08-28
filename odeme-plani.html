@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ödeme Planı - Muhaseben</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            text-decoration: none;
+        }
+
+        .back-button:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            text-align: center;
+            border-left: 5px solid #3498db;
+        }
+
+        .summary-card h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .summary-card .amount {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #27ae60;
+        }
+
+        .summary-card .amount.warning {
+            color: #f39c12;
+        }
+
+        .summary-card .amount.danger {
+            color: #e74c3c;
+        }
+
+        .controls {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .control-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .form-group input, .form-group select {
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+
+        .fixed-expenses-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .fixed-expenses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .fixed-expense-card {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .fixed-expense-card:hover {
+            border-color: #3498db;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.1);
+        }
+
+        .fixed-expense-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .fixed-expense-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .fixed-expense-amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #27ae60;
+            margin: 10px 0;
+        }
+
+        .fixed-expense-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .fixed-expense-detail {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .fixed-expense-detail label {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-bottom: 2px;
+        }
+
+        .fixed-expense-detail span {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .fixed-expense-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .fixed-expense-actions .btn {
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .calculation-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .calculation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .calculation-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .calculation-item .label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .calculation-item .value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .profit-section {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .profit-section h3 {
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        .profit-amount {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .profit-description {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .control-group {
+                grid-template-columns: 1fr;
+            }
+            
+            .fixed-expenses-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .calculation-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-button">🏠 Ana Menü</a>
+
+    <div class="container">
+        <div class="header">
+            <h1>💰 Ödeme Planı Sistemi</h1>
+            <p>Finansal durumunuzu analiz edin ve kârınızı hesaplayın</p>
+        </div>
+
+        <div class="content">
+            <!-- Özet Kartları -->
+            <div class="summary-cards">
+                <div class="summary-card">
+                    <h3>🏦 Dış Finansman</h3>
+                    <div class="amount" id="externalFinancing">₺0,00</div>
+                    <p>Manuel olarak girilebilir</p>
+                </div>
+                <div class="summary-card">
+                    <h3>💵 İç Nakit</h3>
+                    <div class="amount" id="internalCash">₺0,00</div>
+                    <p>İşletme içi kaynaklar</p>
+                </div>
+                <div class="summary-card">
+                    <h3>📋 Toplam Borç</h3>
+                    <div class="amount" id="totalDebt">₺0,00</div>
+                    <p>Ödenmesi gereken tutarlar</p>
+                </div>
+                <div class="summary-card">
+                    <h3>💸 Sabit Giderler</h3>
+                    <div class="amount" id="totalFixedExpenses">₺0,00</div>
+                    <p>Aylık sabit giderler</p>
+                </div>
+            </div>
+
+            <!-- Kontroller -->
+            <div class="controls">
+                <div class="control-group">
+                    <div class="form-group">
+                        <label for="externalFinancingInput">Dış Finansman (₺)</label>
+                        <input type="number" id="externalFinancingInput" placeholder="1000000" min="0" step="1000">
+                    </div>
+                    <div class="form-group">
+                        <label for="internalCashInput">İç Nakit (₺)</label>
+                        <input type="number" id="internalCashInput" placeholder="0" min="0" step="1000">
+                    </div>
+                    <div class="form-group">
+                        <label for="debtInput">Toplam Borç (₺)</label>
+                        <input type="number" id="debtInput" placeholder="0" min="0" step="1000">
+                    </div>
+                </div>
+                <div class="control-group">
+                    <button class="btn btn-primary" onclick="updateFinancialData()">💰 Finansal Verileri Güncelle</button>
+                    <button class="btn btn-success" onclick="openFixedExpenseModal()">➕ Sabit Gider Ekle</button>
+                    <button class="btn btn-warning" onclick="calculateCashFlow()">📊 Nakit Akışını Hesapla</button>
+                    <button class="btn btn-danger" onclick="resetData()">🗑️ Verileri Sıfırla</button>
+                </div>
+            </div>
+
+            <!-- Uyarı Mesajları -->
+            <div id="alerts"></div>
+
+            <!-- Sabit Giderler Listesi -->
+            <div class="fixed-expenses-section">
+                <h3 style="margin: 20px 0 15px 0; color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px;">
+                    🔄 Sabit Giderler
+                </h3>
+                <div class="fixed-expenses-grid" id="fixedExpensesDisplay">
+                    <!-- Sabit giderler buraya dinamik olarak yüklenecek -->
+                </div>
+            </div>
+
+            <!-- Hesaplama Sonuçları -->
+            <div class="calculation-section">
+                <h3 style="margin: 0 0 20px 0; text-align: center;">📊 Nakit Akışı Hesaplaması</h3>
+                <div class="calculation-grid">
+                    <div class="calculation-item">
+                        <div class="label">Toplam Kaynak</div>
+                        <div class="value" id="totalResources">₺0,00</div>
+                </div>
+                    <div class="calculation-item">
+                        <div class="label">Kullanılabilir Nakit</div>
+                        <div class="value" id="availableCash">₺0,00</div>
+            </div>
+                    <div class="calculation-item">
+                        <div class="label">Aylık Sabit Giderler</div>
+                        <div class="value" id="monthlyFixedExpenses">₺0,00</div>
+        </div>
+                    <div class="calculation-item">
+                        <div class="label">Kalan Nakit</div>
+                        <div class="value" id="remainingCash">₺0,00</div>
+    </div>
+                    </div>
+                </div>
+                
+            <!-- Kâr Bölümü -->
+            <div class="profit-section">
+                <h3>💰 İşletme Kârı</h3>
+                <div class="profit-amount" id="profitAmount">₺0,00</div>
+                <div class="profit-description">
+                    Bu tutar, sabit giderler düştükten sonra kalan ve işletme sahibine ayrılan kâr miktarıdır.
+                    </div>
+                    </div>
+                    </div>
+                </div>
+                
+    <!-- Sabit Gider Ekleme Modal -->
+    <div id="fixedExpenseModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFixedExpenseModal()">&times;</span>
+            <h2>Sabit Gider Ekle</h2>
+            <p style="margin-bottom: 20px; color: #666;">Aylık olarak tekrarlanan sabit gider bilgilerini giriniz.</p>
+            
+            <div class="control-group">
+                <div class="form-group">
+                    <label for="newExpenseName">Gider Adı</label>
+                    <input type="text" id="newExpenseName" placeholder="Örn: Elektrik Faturası" required>
+                </div>
+                <div class="form-group">
+                    <label for="newExpenseAmount">Aylık Tutar (₺)</label>
+                    <input type="number" id="newExpenseAmount" placeholder="0.00" min="0" step="0.01" required>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                                    <div class="form-group">
+                    <label for="newExpenseCategory">Kategori</label>
+                    <select id="newExpenseCategory" required>
+                        <option value="">Kategori Seçin</option>
+                        <option value="salary">Maaş</option>
+                        <option value="utility">Faturalar</option>
+                        <option value="rent">Kira</option>
+                        <option value="other">Diğer</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="newExpenseDescription">Açıklama</label>
+                    <input type="text" id="newExpenseDescription" placeholder="Açıklama giriniz">
+                </div>
+            </div>
+            
+            <div class="control-group" style="margin-top: 20px; text-align: center;">
+                <button class="btn btn-primary" onclick="addNewFixedExpense()">Sabit Gider Ekle</button>
+                <button class="btn" onclick="closeFixedExpenseModal()" style="margin-left: 10px;">İptal</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let fixedExpenses = [];
+        let financialData = {
+            externalFinancing: 1000000, // Varsayılan değer, değiştirilebilir
+            internalCash: 0,
+            totalDebt: 0
+        };
+
+        // Sayfa yüklendiğinde çalışacak fonksiyonlar
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            updateDisplay();
+        });
+
+        // Veri yükle
+        function loadData() {
+            const savedExpenses = localStorage.getItem('fixedExpensesData');
+            const savedFinancial = localStorage.getItem('financialData');
+            
+            if (savedExpenses) {
+                fixedExpenses = JSON.parse(savedExpenses);
+            }
+            
+            if (savedFinancial) {
+                financialData = JSON.parse(savedFinancial);
+            }
+            
+            // Dış finansman değerini koru (kullanıcı değiştirebilir)
+        }
+
+        // Veri kaydet
+        function saveData() {
+            localStorage.setItem('fixedExpensesData', JSON.stringify(fixedExpenses));
+            localStorage.setItem('financialData', JSON.stringify(financialData));
+        }
+
+        // Görünümü güncelle
+        function updateDisplay() {
+            // Özet kartlarını güncelle
+            document.getElementById('externalFinancing').textContent = formatCurrency(financialData.externalFinancing);
+            document.getElementById('internalCash').textContent = formatCurrency(financialData.internalCash);
+            document.getElementById('totalDebt').textContent = formatCurrency(financialData.totalDebt);
+            document.getElementById('totalFixedExpenses').textContent = formatCurrency(calculateTotalFixedExpenses());
+            
+            // Form alanlarını güncelle
+            document.getElementById('externalFinancingInput').value = financialData.externalFinancing;
+            document.getElementById('internalCashInput').value = financialData.internalCash;
+            document.getElementById('debtInput').value = financialData.totalDebt;
+            
+            // Sabit giderleri görüntüle
+            displayFixedExpenses();
+        }
+
+        // Finansal verileri güncelle
+        function updateFinancialData() {
+            const externalFinancing = parseFloat(document.getElementById('externalFinancingInput').value) || 0;
+            const internalCash = parseFloat(document.getElementById('internalCashInput').value) || 0;
+            const totalDebt = parseFloat(document.getElementById('debtInput').value) || 0;
+            
+            financialData.externalFinancing = externalFinancing;
+            financialData.internalCash = internalCash;
+            financialData.totalDebt = totalDebt;
+            
+            saveData();
+            updateDisplay();
+            calculateCashFlow();
+            
+            showAlert('Finansal veriler güncellendi!', 'success');
+        }
+
+        // Sabit gider ekle
+        function addNewFixedExpense() {
+            const name = document.getElementById('newExpenseName').value.trim();
+            const amount = parseFloat(document.getElementById('newExpenseAmount').value) || 0;
+            const category = document.getElementById('newExpenseCategory').value;
+            const description = document.getElementById('newExpenseDescription').value.trim();
+            
+            if (!name || amount <= 0 || !category) {
+                showAlert('Lütfen tüm gerekli alanları doldurun!', 'danger');
+                return;
+            }
+
+            const newExpense = {
+                id: Date.now(),
+                name: name,
+                amount: amount,
+                category: category,
+                description: description,
+                createdAt: new Date().toLocaleString('tr-TR')
+            };
+            
+            fixedExpenses.push(newExpense);
+            saveData();
+                        updateDisplay();
+            closeFixedExpenseModal();
+            
+            showAlert('Sabit gider başarıyla eklendi!', 'success');
+        }
+
+        // Sabit giderleri görüntüle
+        function displayFixedExpenses() {
+            const displayDiv = document.getElementById('fixedExpensesDisplay');
+            
+            if (fixedExpenses.length === 0) {
+                displayDiv.innerHTML = '<p style="text-align: center; color: #7f8c8d; font-style: italic;">Henüz sabit gider eklenmemiş.</p>';
+                return;
+            }
+            
+            displayDiv.innerHTML = fixedExpenses.map((expense, index) => {
+                const categoryLabels = {
+                    'salary': 'Maaş',
+                    'utility': 'Faturalar',
+                    'rent': 'Kira',
+                    'other': 'Diğer'
+                };
+                
+                const categoryColors = {
+                    'salary': '#e74c3c',
+                    'utility': '#3498db',
+                    'rent': '#f39c12',
+                    'other': '#9b59b6'
+                };
+                
+                return `
+                    <div class="fixed-expense-card">
+                        <div class="fixed-expense-header">
+                            <div class="fixed-expense-name">${expense.name}</div>
+                            <span class="priority-badge" style="background: ${categoryColors[expense.category]}; color: white; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 500;">
+                                ${categoryLabels[expense.category]}
+                            </span>
+                        </div>
+                        
+                        <div class="fixed-expense-amount">₺${expense.amount.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                        
+                        <div class="fixed-expense-details">
+                            <div class="fixed-expense-detail">
+                                <label>Kategori</label>
+                                <span>${categoryLabels[expense.category]}</span>
+                            </div>
+                            <div class="fixed-expense-detail">
+                                <label>Eklenme Tarihi</label>
+                                <span>${expense.createdAt}</span>
+                            </div>
+                        </div>
+                        
+                        ${expense.description ? `<div style="margin: 15px 0; padding: 10px; background: white; border-radius: 8px; font-size: 14px; color: #666;">${expense.description}</div>` : ''}
+                        
+                        <div class="fixed-expense-actions">
+                            <button class="btn btn-sm btn-outline-warning" onclick="editFixedExpense(${index})">✏️</button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteFixedExpense(${index})">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Sabit gider düzenle
+        function editFixedExpense(index) {
+            const expense = fixedExpenses[index];
+            if (!expense) return;
+            
+            // Form alanlarını doldur
+            document.getElementById('newExpenseName').value = expense.name;
+            document.getElementById('newExpenseAmount').value = expense.amount;
+            document.getElementById('newExpenseCategory').value = expense.category;
+            document.getElementById('newExpenseDescription').value = expense.description || '';
+            
+            // Modal'ı aç
+            openFixedExpenseModal();
+            
+            // Düzenleme modunda olduğunu belirt
+            window.editingExpenseIndex = index;
+            
+            // Buton metnini değiştir
+            const addButton = document.querySelector('#fixedExpenseModal .btn-primary');
+            if (addButton) {
+                addButton.textContent = 'Güncelle';
+                addButton.onclick = () => updateFixedExpense(index);
+            }
+        }
+
+        // Sabit gideri güncelle
+        function updateFixedExpense(index) {
+            const name = document.getElementById('newExpenseName').value.trim();
+            const amount = parseFloat(document.getElementById('newExpenseAmount').value) || 0;
+            const category = document.getElementById('newExpenseCategory').value;
+            const description = document.getElementById('newExpenseDescription').value.trim();
+            
+            if (!name || amount <= 0 || !category) {
+                showAlert('Lütfen tüm gerekli alanları doldurun!', 'danger');
+                return;
+            }
+            
+            // Mevcut gideri güncelle
+            fixedExpenses[index] = {
+                ...fixedExpenses[index],
+                name, amount, category, description
+            };
+            
+            // LocalStorage'a kaydet
+            saveData();
+            
+            // Modal'ı kapat
+            closeFixedExpenseModal();
+            
+            // Sabit giderleri yeniden görüntüle
+            displayFixedExpenses();
+            
+            // Hesaplamaları güncelle
+                updateDisplay();
+            calculateCashFlow();
+            
+            // Başarı mesajı göster
+            showAlert('Sabit gider başarıyla güncellendi!', 'success');
+            
+            // Düzenleme modunu sıfırla
+            window.editingExpenseIndex = null;
+            
+            // Buton metnini geri al
+            const addButton = document.querySelector('#fixedExpenseModal .btn-primary');
+            if (addButton) {
+                addButton.textContent = 'Sabit Gider Ekle';
+                addButton.onclick = addNewFixedExpense;
+            }
+        }
+
+        // Sabit gideri sil
+        function deleteFixedExpense(index) {
+            if (confirm('Bu sabit gideri silmek istediğinizden emin misiniz?')) {
+                fixedExpenses.splice(index, 1);
+            saveData();
+                displayFixedExpenses();
+                updateDisplay();
+                calculateCashFlow();
+                
+                showAlert('Sabit gider silindi!', 'success');
+            }
+        }
+
+        // Toplam sabit giderleri hesapla
+        function calculateTotalFixedExpenses() {
+            return fixedExpenses.reduce((sum, expense) => sum + expense.amount, 0);
+        }
+
+        // Nakit akışını hesapla
+        function calculateCashFlow() {
+            const totalResources = financialData.externalFinancing + financialData.internalCash;
+            const availableCash = totalResources - financialData.totalDebt;
+            const monthlyFixedExpenses = calculateTotalFixedExpenses();
+            const remainingCash = availableCash - monthlyFixedExpenses;
+            const profit = Math.max(0, remainingCash);
+            
+            // Hesaplama sonuçlarını güncelle
+            document.getElementById('totalResources').textContent = formatCurrency(totalResources);
+            document.getElementById('availableCash').textContent = formatCurrency(availableCash);
+            document.getElementById('monthlyFixedExpenses').textContent = formatCurrency(monthlyFixedExpenses);
+            document.getElementById('remainingCash').textContent = formatCurrency(remainingCash);
+            document.getElementById('profitAmount').textContent = formatCurrency(profit);
+            
+            // Kâr rengini ayarla
+            const profitElement = document.getElementById('profitAmount');
+            if (remainingCash < 0) {
+                profitElement.style.color = '#e74c3c'; // Kırmızı
+            } else if (remainingCash < monthlyFixedExpenses * 0.5) {
+                profitElement.style.color = '#f39c12'; // Turuncu
+                } else {
+                profitElement.style.color = '#ffffff'; // Beyaz
+            }
+            
+            showAlert('Nakit akışı hesaplandı!', 'info');
+        }
+
+        // Modal işlemleri
+        function openFixedExpenseModal() {
+            const modal = document.getElementById('fixedExpenseModal');
+            
+            // Düzenleme modunda değilse formu temizle
+            if (window.editingExpenseIndex === null || window.editingExpenseIndex === undefined) {
+                clearFixedExpenseForm();
+                
+                // Buton metnini ayarla
+                const addButton = document.querySelector('#fixedExpenseModal .btn-primary');
+                if (addButton) {
+                    addButton.textContent = 'Sabit Gider Ekle';
+                    addButton.onclick = addNewFixedExpense;
+                }
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        function closeFixedExpenseModal() {
+            document.getElementById('fixedExpenseModal').style.display = 'none';
+            
+            // Düzenleme modunu sıfırla
+            if (window.editingExpenseIndex !== null && window.editingExpenseIndex !== undefined) {
+                window.editingExpenseIndex = null;
+                
+                // Buton metnini geri al
+                const addButton = document.querySelector('#fixedExpenseModal .btn-primary');
+                if (addButton) {
+                    addButton.textContent = 'Sabit Gider Ekle';
+                    addButton.onclick = addNewFixedExpense;
+                }
+                
+                // Formu temizle
+                clearFixedExpenseForm();
+            }
+        }
+
+        // Form alanlarını temizle
+        function clearFixedExpenseForm() {
+            document.getElementById('newExpenseName').value = '';
+            document.getElementById('newExpenseAmount').value = '';
+            document.getElementById('newExpenseCategory').value = '';
+            document.getElementById('newExpenseDescription').value = '';
+        }
+
+        // Verileri sıfırla
+        function resetData() {
+            if (confirm('TÜM VERİLERİ SIFIRLAMAK İSTEDİĞİNİZDEN EMİN MİSİNİZ?\n\nBu işlem şunları silecek:\n• Sabit Giderler\n• Finansal Veriler\n\nBu işlem geri alınamaz!')) {
+                // Verileri sıfırla
+                fixedExpenses = [];
+                financialData = {
+                    externalFinancing: 1000000, // Varsayılan değer, değiştirilebilir
+                    internalCash: 0,
+                    totalDebt: 0
+                };
+                
+                // LocalStorage'ı temizle
+                localStorage.removeItem('fixedExpensesData');
+                localStorage.removeItem('financialData');
+                
+                // Görünümü güncelle
+            updateDisplay();
+                
+                // Uyarı göster
+                showAlert('Tüm veriler başarıyla sıfırlandı!', 'success');
+            }
+        }
+
+        // Para formatı
+        function formatCurrency(amount) {
+            return `₺${amount.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+        }
+
+        // Uyarı göster
+        function showAlert(message, type = 'info') {
+            const alertsDiv = document.getElementById('alerts');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.innerHTML = message;
+            
+            alertsDiv.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Modal dışına tıklandığında kapat
+        window.onclick = function(event) {
+            const modal = document.getElementById('fixedExpenseModal');
+            if (event.target === modal) {
+                closeFixedExpenseModal();
+            }
+        }
+    </script>
+</body>
+</html>

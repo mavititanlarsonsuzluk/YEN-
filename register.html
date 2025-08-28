@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Muhaseben - Kayıt</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .register-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .register-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            animation: shine 3s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .logo {
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .logo i {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            color: #2c3e50;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .form-group label {
+            display: block;
+            text-align: left;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group .input-icon {
+            position: relative;
+        }
+
+        .form-group .input-icon i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+
+        .form-group .input-icon input {
+            padding-left: 45px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .password-strength {
+            margin-top: 10px;
+            text-align: left;
+        }
+
+        .strength-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+
+        .strength-fill {
+            height: 100%;
+            transition: all 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .strength-weak { background: #e74c3c; width: 25%; }
+        .strength-medium { background: #f39c12; width: 50%; }
+        .strength-strong { background: #27ae60; width: 75%; }
+        .strength-very-strong { background: #2ecc71; width: 100%; }
+
+        .strength-text {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+        }
+
+        .strength-weak .strength-text { color: #e74c3c; }
+        .strength-medium .strength-text { color: #f39c12; }
+        .strength-strong .strength-text { color: #27ae60; }
+        .strength-very-strong .strength-text { color: #2ecc71; }
+
+        .register-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .register-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .register-btn:active {
+            transform: translateY(0);
+        }
+
+        .register-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .login-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .login-link:hover {
+            color: #764ba2;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .alert.error {
+            background: #fee;
+            color: #c53030;
+            border: 1px solid #fed7d7;
+        }
+
+        .alert.success {
+            background: #f0fff4;
+            color: #2f855a;
+            border: 1px solid #c6f6d5;
+        }
+
+        .loading {
+            display: none;
+            margin-right: 10px;
+        }
+
+        .loading.show {
+            display: inline-block;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ffffff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .terms {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            text-align: left;
+            position: relative;
+            z-index: 2;
+        }
+
+        .terms h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .terms ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .terms li {
+            color: #7f8c8d;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .terms li i {
+            color: #27ae60;
+            margin-right: 10px;
+            font-size: 0.8rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 10px;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="logo">
+            <i class="fas fa-user-plus"></i>
+            <h1>Hesap Oluştur</h1>
+            <p>Muhaseben sistemine katılın</p>
+        </div>
+
+        <div id="alertContainer"></div>
+
+        <form id="registerForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="username">Kullanıcı Adı *</label>
+                    <div class="input-icon">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="username" name="username" required placeholder="Kullanıcı adınızı girin">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <div class="input-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" name="email" required placeholder="Email adresinizi girin">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="fullName">Ad Soyad *</label>
+                    <div class="input-icon">
+                        <i class="fas fa-id-card"></i>
+                        <input type="text" id="fullName" name="fullName" required placeholder="Ad ve soyadınızı girin">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Telefon</label>
+                    <div class="input-icon">
+                        <i class="fas fa-phone"></i>
+                        <input type="tel" id="phone" name="phone" placeholder="Telefon numaranızı girin">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="companyName">Şirket Adı</label>
+                <div class="input-icon">
+                    <i class="fas fa-building"></i>
+                    <input type="text" id="companyName" name="companyName" placeholder="Şirket adınızı girin (opsiyonel)">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Şifre *</label>
+                <div class="input-icon">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" name="password" required placeholder="Güçlü bir şifre oluşturun">
+                </div>
+                <div class="password-strength">
+                    <div class="strength-bar">
+                        <div class="strength-fill" id="strengthFill"></div>
+                    </div>
+                    <div class="strength-text" id="strengthText">Şifre gücünü kontrol edin</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Şifre Tekrar *</label>
+                <div class="input-icon">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="Şifrenizi tekrar girin">
+                </div>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="terms" name="terms" required>
+                <label for="terms">
+                    <a href="#" style="color: #667eea;">Kullanım şartlarını</a> ve 
+                    <a href="#" style="color: #667eea;">gizlilik politikasını</a> kabul ediyorum
+                </label>
+            </div>
+
+            <button type="submit" class="register-btn" id="registerBtn">
+                <span class="loading" id="loading">
+                    <div class="spinner"></div>
+                </span>
+                Hesap Oluştur
+            </button>
+        </form>
+
+        <div class="terms">
+            <h3>📋 Kayıt Avantajları</h3>
+            <ul>
+                <li><i class="fas fa-check"></i> Ücretsiz 30 gün deneme</li>
+                <li><i class="fas fa-check"></i> Kar-zarar analizi</li>
+                <li><i class="fas fa-check"></i> Stok takibi</li>
+                <li><i class="fas fa-check"></i> Detaylı raporlar</li>
+                <li><i class="fas fa-check"></i> 7/24 destek</li>
+            </ul>
+        </div>
+
+        <p style="margin-top: 20px; color: #7f8c8d;">
+            Zaten hesabınız var mı? 
+            <a href="login.html" class="login-link">Giriş yapın</a>
+        </p>
+    </div>
+
+    <script>
+        // Şifre gücü kontrolü
+        document.getElementById('password').addEventListener('input', function() {
+            const password = this.value;
+            const strengthFill = document.getElementById('strengthFill');
+            const strengthText = document.getElementById('strengthText');
+            
+            let strength = 0;
+            let text = '';
+            let className = '';
+            
+            if (password.length >= 8) strength++;
+            if (/[a-z]/.test(password)) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+            
+            switch(strength) {
+                case 0:
+                case 1:
+                    text = 'Çok zayıf';
+                    className = 'strength-weak';
+                    break;
+                case 2:
+                    text = 'Zayıf';
+                    className = 'strength-weak';
+                    break;
+                case 3:
+                    text = 'Orta';
+                    className = 'strength-medium';
+                    break;
+                case 4:
+                    text = 'Güçlü';
+                    className = 'strength-strong';
+                    break;
+                case 5:
+                    text = 'Çok güçlü';
+                    className = 'strength-very-strong';
+                    break;
+            }
+            
+            strengthFill.className = `strength-fill ${className}`;
+            strengthText.textContent = text;
+            strengthText.className = `strength-text ${className}`;
+        });
+
+        // Kayıt formu işleme
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const fullName = document.getElementById('fullName').value;
+            const phone = document.getElementById('phone').value;
+            const companyName = document.getElementById('companyName').value;
+            const terms = document.getElementById('terms').checked;
+            
+            // Validasyon
+            if (!username || !email || !password || !confirmPassword || !fullName) {
+                showAlert('Lütfen tüm zorunlu alanları doldurun', 'error');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showAlert('Şifreler eşleşmiyor', 'error');
+                return;
+            }
+            
+            if (password.length < 8) {
+                showAlert('Şifre en az 8 karakter olmalıdır', 'error');
+                return;
+            }
+            
+            if (!terms) {
+                showAlert('Kullanım şartlarını kabul etmelisiniz', 'error');
+                return;
+            }
+            
+            // Loading göster
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('registerBtn').disabled = true;
+            
+            try {
+                const response = await fetch('http://localhost:8000/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username,
+                        email,
+                        password,
+                        confirm_password: confirmPassword,
+                        full_name: fullName,
+                        phone: phone || null,
+                        company_name: companyName || null
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showAlert('Hesap başarıyla oluşturuldu! Giriş sayfasına yönlendiriliyorsunuz...', 'success');
+                    
+                    // Ana sayfaya yönlendir
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000);
+                    
+                } else {
+                    showAlert(data.detail || 'Kayıt işlemi başarısız', 'error');
+                }
+                
+            } catch (error) {
+                showAlert('Bağlantı hatası', 'error');
+            } finally {
+                // Loading gizle
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('registerBtn').disabled = false;
+            }
+        });
+
+        // Alert gösterme
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert ${type}`;
+            alert.textContent = message;
+            
+            alertContainer.innerHTML = '';
+            alertContainer.appendChild(alert);
+            
+            // 5 saniye sonra kaldır
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        // Sayfa yüklendiğinde token kontrolü
+        window.addEventListener('load', function() {
+            const token = localStorage.getItem('access_token');
+            if (token) {
+                // Zaten giriş yapılmış, ana sayfaya yönlendir
+                                        window.location.href = 'index.html';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,2542 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiş Takip - Giden ve Gelen Tepsi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1e3a8a;
+            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+            position: relative;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 3.5rem;
+            margin-bottom: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            text-align: center;
+            display: block;
+        }
+
+        .customer-info {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px 25px;
+            margin: 20px auto;
+            max-width: 600px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .customer-info h2 {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .customer-info .customer-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 1rem;
+            margin: 5px;
+        }
+
+        .customer-info .customer-type {
+            display: inline-block;
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 1rem;
+            margin: 5px;
+        }
+
+
+
+        .header .back-btn,
+        a.back-btn,
+        body > a.back-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            color: white !important;
+            border: none !important;
+            padding: 18px 35px !important;
+            border-radius: 30px !important;
+            text-decoration: none !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 10px !important;
+            transition: all 0.3s ease !important;
+            font-weight: 700 !important;
+            cursor: pointer !important;
+            font-size: 18px !important;
+            position: fixed !important;
+            top: 25px !important;
+            right: 25px !important;
+            left: auto !important;
+            margin: 0 !important;
+            z-index: 9999 !important;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4) !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.5px !important;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+            transform: none !important;
+            float: none !important;
+        }
+
+        .header .back-btn:hover,
+        a.back-btn:hover,
+        body > a.back-btn:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%) !important;
+            transform: translateY(-3px) !important;
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.6) !important;
+        }
+
+        .header .back-btn:active,
+        a.back-btn:active,
+        body > a.back-btn:active {
+            transform: translateY(-1px) !important;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5) !important;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .header .back-btn:hover,
+        a.back-btn:hover,
+        body > a.back-btn:hover {
+            animation: pulse 2s infinite !important;
+        }
+
+
+
+
+
+
+
+
+
+        .btn-icon {
+            font-size: 2.5rem;
+            flex-shrink: 0;
+        }
+
+        .btn-content {
+            flex: 1;
+        }
+
+        .btn-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .btn-description {
+            font-size: 14px;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+
+        /* Responsive Modal */
+        @media (max-width: 768px) {
+            .modal-content {
+                width: 95%;
+                margin: 20px;
+            }
+            
+            .customer-type-btn {
+                padding: 20px;
+                min-height: 70px;
+            }
+            
+            .btn-icon {
+                font-size: 2rem;
+            }
+            
+            .btn-title {
+                font-size: 16px;
+            }
+            
+            .btn-description {
+                font-size: 13px;
+            }
+        }
+
+        .kurumsal-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 16px;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .kurumsal-btn:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0;
+        }
+
+        .section {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            width: 100%;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 15px;
+            border-radius: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .giden-title {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        }
+
+        .gelen-title {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+        }
+
+        .summary-boxes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .summary-box {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid #dee2e6;
+            transition: all 0.3s ease;
+        }
+
+        .summary-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .summary-box h3 {
+            color: #495057;
+            font-size: 1rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .summary-box .value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #212529;
+        }
+
+        .giden-tepsi .value {
+            color: #dc3545;
+        }
+
+        .giden-alacak .value {
+            color: #28a745;
+        }
+
+        .gelen-tepsi .value {
+            color: #17a2b8;
+        }
+
+        .gelen-odeme .value {
+            color: #6f42c1;
+        }
+
+        .table-container {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            overflow-x: auto;
+            width: 100%;
+            min-width: 1000px;
+        }
+
+        .table-controls {
+            padding: 25px;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            min-width: 1000px;
+        }
+
+        th, td {
+            padding: 10px 15px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+            min-height: 45px;
+            vertical-align: middle;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+        
+        /* Sütun genişlikleri - Giden Tablo */
+        #giden-table th:nth-child(1), #giden-table td:nth-child(1) { width: 10%; } /* TARİH */
+        #giden-table th:nth-child(2), #giden-table td:nth-child(2) { width: 15%; } /* ÜRÜN ADI */
+        #giden-table th:nth-child(3), #giden-table td:nth-child(3) { width: 12%; } /* MÜŞTERİ */
+        #giden-table th:nth-child(4), #giden-table td:nth-child(4) { width: 10%; } /* GİDEN TEPSİ ADET */
+        #giden-table th:nth-child(5), #giden-table td:nth-child(5) { width: 10%; } /* KG AĞIRLIĞI */
+        #giden-table th:nth-child(6), #giden-table td:nth-child(6) { width: 10%; } /* KG FİYATI */
+        #giden-table th:nth-child(7), #giden-table td:nth-child(7) { width: 10%; } /* TOPLAM */
+        #giden-table th:nth-child(8), #giden-table td:nth-child(8) { width: 23%; } /* KDV */
+        
+        /* Sütun genişlikleri - Gelen Tablo */
+        #gelen-table th:nth-child(1), #gelen-table td:nth-child(1) { width: 12%; } /* TARİH */
+        #gelen-table th:nth-child(2), #gelen-table td:nth-child(2) { width: 13%; } /* TEPSİ */
+        #gelen-table th:nth-child(3), #gelen-table td:nth-child(3) { width: 75%; } /* FİRMA ÖDEME */
+
+        th {
+            background: linear-gradient(135deg, #495057, #6c757d);
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+            height: 45px;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .total-row {
+            background: linear-gradient(135deg, #e9ecef, #dee2e6);
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .currency {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+
+        .empty-cell {
+            min-height: 50px;
+            border: 1px dashed #ccc;
+            cursor: text;
+            position: relative;
+        }
+
+        .empty-cell:focus {
+            outline: 2px solid #007bff;
+            background-color: #fff;
+            border: 1px solid #007bff;
+        }
+
+        .editable-cell {
+            min-height: 45px;
+            border: 1px solid #dee2e6;
+            cursor: text;
+            padding: 8px 12px;
+            background-color: #fff;
+            font-size: 15px;
+            line-height: 1.4;
+            vertical-align: middle;
+        }
+
+        .editable-cell:focus {
+            outline: 2px solid #007bff;
+            background-color: #f8f9fa;
+            border: 1px solid #007bff;
+        }
+
+        /* Ürün seçim dropdown stilleri */
+        .product-select {
+            min-height: 45px;
+            border: 1px solid #dee2e6;
+            cursor: pointer;
+            padding: 8px 12px;
+            background-color: #fff;
+            border-radius: 4px;
+            font-size: 15px;
+            width: 180px;
+            min-width: 180px;
+            font-weight: 500;
+            line-height: 1.4;
+            vertical-align: middle;
+        }
+
+        .product-select:focus {
+            outline: 2px solid #007bff;
+            background-color: #f8f9fa;
+            border: 1px solid #007bff;
+        }
+
+        .product-select:hover {
+            background-color: #f8f9fa;
+        }
+
+        /* Tarih input stilleri */
+        .date-input {
+            position: relative;
+            cursor: pointer;
+            font-size: 15px;
+            line-height: 1.4;
+            vertical-align: middle;
+        }
+
+        .date-input::-webkit-calendar-picker-indicator {
+            background: transparent;
+            bottom: 0;
+            color: transparent;
+            cursor: pointer;
+            height: auto;
+            left: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: auto;
+        }
+
+        .date-input:hover {
+            background-color: #f8f9fa;
+        }
+
+        /* Bugün butonu stilleri */
+        .today-btn {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 11px;
+            margin-left: 5px;
+            transition: all 0.3s ease;
+            vertical-align: middle;
+            line-height: 1.2;
+        }
+
+        .today-btn:hover {
+            transform: scale(1.1);
+            background: linear-gradient(135deg, #138496, #117a8b);
+        }
+
+        /* KDV Siz butonu stilleri */
+        .kdv-siz-btn {
+            background: linear-gradient(135deg, #6c757d, #495057);
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 11px;
+            margin-left: 5px;
+            transition: all 0.3s ease;
+            vertical-align: middle;
+            line-height: 1.2;
+        }
+
+        .kdv-siz-btn:hover {
+            transform: scale(1.1);
+            background: linear-gradient(135deg, #495057, #343a40);
+        }
+
+        .delete-row-btn {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.3s ease;
+        }
+
+        .delete-row-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .add-row-btn {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 18px 36px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .add-row-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.5);
+            background: linear-gradient(135deg, #20c997, #28a745);
+        }
+
+        .customer-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+
+        .customer-input:focus {
+            outline: none;
+            border-color: #9b59b6;
+            box-shadow: 0 0 0 3px rgba(155, 89, 182, 0.1);
+        }
+
+        .add-customer-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(155, 89, 182, 0.4);
+            background: linear-gradient(135deg, #8e44ad, #9b59b6);
+        }
+
+        .remove-customer-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+            background: linear-gradient(135deg, #c0392b, #e74c3c);
+        }
+
+        .search-customer-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+            background: linear-gradient(135deg, #2980b9, #3498db);
+        }
+
+        .export-customer-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(243, 156, 18, 0.4);
+            background: linear-gradient(135deg, #e67e22, #f39c12);
+        }
+
+
+
+        .print-btn {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 10px 20px;
+            font-size: 13px;
+            border-radius: 20px;
+            min-width: 100px;
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .print-btn:hover {
+            background: linear-gradient(135deg, #20c997, #28a745);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+
+
+
+
+
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                max-width: 1100px;
+                padding: 0;
+            }
+            
+            .header {
+                max-width: 1100px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            
+            .container {
+                max-width: 100%;
+                gap: 15px;
+                padding: 0;
+            }
+            
+            .header {
+                max-width: 100%;
+            }
+            
+            .summary-boxes {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .section {
+                padding: 20px;
+            }
+            
+            .kurumsal-btn {
+                position: relative;
+                top: auto;
+                left: auto;
+                margin: 10px auto;
+                display: block;
+                width: fit-content;
+            }
+            
+            .header .back-btn,
+            a.back-btn,
+            body > a.back-btn {
+                position: fixed !important;
+                top: 15px !important;
+                right: 15px !important;
+                left: auto !important;
+                padding: 15px 25px !important;
+                font-size: 16px !important;
+                border-radius: 25px !important;
+            }
+            
+            .header .back-btn span:first-child {
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 0;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .section {
+                padding: 15px;
+            }
+            
+            .section-title {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+    
+
+</head>
+<body>
+                        <div class="header">
+            <h1>📋 Fiş Takip Sistemi</h1>
+            <p style="color: white; text-align: center; margin-top: 10px; font-size: 16px; opacity: 0.9;">💾 Veriler arka planda otomatik olarak kaydedilir ve sayfa yenilendiğinde geri yüklenir</p>
+        </div>
+
+        <!-- Müşteri Bilgisi -->
+        <div id="customerInfo" class="customer-info" style="display: none;">
+            <h2>👤 Seçili Müşteri</h2>
+            <div class="customer-badge" id="selectedCustomerName">Müşteri Adı</div>
+            <div class="customer-type" id="selectedCustomerType">Müşteri Tipi</div>
+        </div>
+                
+                <a href="#" class="back-btn" onclick="confirmBackToMain(); return false;">
+                    <span style="font-size: 20px;">🏠</span>
+                    <span>ANA MENÜ</span>
+                </a>
+
+
+
+    <div class="container">
+        <!-- GİDEN ÜRÜN / ALACAK BÖLÜMÜ -->
+        <div class="section">
+            <div class="section-title giden-title">
+                🚚 GİDEN ÜRÜN / ALACAK
+            </div>
+
+            <div class="summary-boxes">
+                <div class="summary-box giden-tepsi">
+                    <h3>GİDEN TEPSİ</h3>
+                    <div class="value" id="giden-tepsi-value">0</div>
+                </div>
+                <div class="summary-box giden-alacak">
+                    <h3>ALACAK</h3>
+                    <div class="value" id="giden-alacak-value">0,00 ₺</div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                            <div class="table-controls">
+                <button type="button" class="add-row-btn" onclick="addGidenRow()">➕ Satır Ekle</button>
+                <button class="search-btn print-btn" onclick="printPage()">🖨️ Yazdır</button>
+            </div>
+                
+
+                <table id="giden-table">
+                    <thead>
+                        <tr>
+                            <th>TARİH</th>
+                            <th>ÜRÜN ADI</th>
+                            <th>GİDEN TEPSİ ADET</th>
+                            <th>KG AĞIRLIĞI</th>
+                            <th>KG FİYATI</th>
+                            <th>TOPLAM</th>
+                            <th>KDV (%1)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="giden-tbody">
+                        <!-- 30 satır JavaScript ile oluşturulacak -->
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row">
+                            <td colspan="2"><strong>TOPLAM</strong></td>
+                            <td><strong id="toplam-giden-tepsi">0</strong></td>
+                            <td></td>
+                            <td></td>
+                            <td class="currency"><strong>0,00 ₺</strong></td>
+                            <td class="currency"><strong id="toplam-giden-alacak">0,00 ₺</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <!-- GELEN TUTAR VE TEPSİ BÖLÜMÜ -->
+        <div class="section">
+            <div class="section-title gelen-title">
+                📥 GELEN TUTAR VE TEPSİ
+            </div>
+
+            <div class="summary-boxes">
+                <div class="summary-box gelen-tepsi">
+                    <h3>GELEN TEPSİ</h3>
+                    <div class="value" id="gelen-tepsi-value">0</div>
+                </div>
+                <div class="summary-box gelen-odeme">
+                    <h3>GELEN ÖDEME</h3>
+                    <div class="value" id="gelen-odeme-value">0,00 ₺</div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                            <div class="table-controls">
+                <button type="button" class="add-row-btn" onclick="addGelenRow()">➕ Satır Ekle</button>
+            </div>
+                <table id="gelen-table">
+                    <thead>
+                        <tr>
+                            <th>TARİH</th>
+                            <th>TEPSİ</th>
+                            <th>FİRMA ÖDEME</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gelen-tbody">
+                        <!-- 30 satır JavaScript ile oluşturulacak -->
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row">
+                            <td colspan="2"><strong>TOPLAM</strong></td>
+                            <td class="currency"><strong id="toplam-gelen-odeme">0,00 ₺</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let rowCounter = 0;
+        
+        // Ana menüye dönüş onayı
+        function confirmBackToMain() {
+            // Özel uyarı modal'ı oluştur
+            showTepsiWarning();
+        }
+        
+
+
+
+
+        // Tepsi uyarı modal'ını göster
+        function showTepsiWarning() {
+            // Modal container oluştur
+            const modal = document.createElement('div');
+            modal.id = 'tepsi-warning-modal';
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.6);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 9999;
+                animation: fadeIn 0.3s ease;
+            `;
+
+            // Modal içeriği
+            modal.innerHTML = `
+                <div style="
+                    background: white;
+                    color: #1a1a1a;
+                    padding: 32px;
+                    border-radius: 8px;
+                    text-align: center;
+                    max-width: 400px;
+                    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+                    animation: slideIn 0.3s ease;
+                    border: none;
+                ">
+                    <div style="
+                        width: 56px;
+                        height: 56px;
+                        background: #f0f0f0;
+                        border: none;
+                        border-radius: 50%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        margin: 0 auto 24px;
+                        font-size: 24px;
+                        color: #666;
+                        font-weight: 600;
+                    ">?</div>
+                    <h2 style="
+                        font-size: 1.6rem;
+                        margin-bottom: 16px;
+                        color: #1a1a1a;
+                        font-weight: 700;
+                        letter-spacing: -0.02em;
+                    ">
+                        ÇIKIŞ
+                    </h2>
+                    <p style="
+                        font-size: 1.1rem;
+                        margin-bottom: 28px;
+                        color: #666;
+                        line-height: 1.4;
+                        font-weight: 600;
+                    ">
+                        Tepsi kontrolü yapıldı mı?
+                    </p>
+                    <div style="display: flex; gap: 12px; justify-content: center;">
+                        <button onclick="goToMainPage()" style="
+                            background: #000;
+                            color: white;
+                            border: none;
+                            padding: 12px 24px;
+                            border-radius: 4px;
+                            font-size: 1rem;
+                            font-weight: 700;
+                            cursor: pointer;
+                            transition: all 0.15s ease;
+                            min-width: 110px;
+                        " onmouseover="this.style.background='#333'" onmouseout="this.style.background='#000'">
+                            ÇIK
+                        </button>
+                        <button onclick="closeTepsiWarning()" style="
+                            background: #f5f5f5;
+                            color: #666;
+                            border: 1px solid #e0e0e0;
+                            padding: 12px 24px;
+                            border-radius: 4px;
+                            font-size: 1rem;
+                            font-weight: 700;
+                            cursor: pointer;
+                            transition: all 0.15s ease;
+                            min-width: 110px;
+                        " onmouseover="this.style.background='#e8e8e8'" onmouseout="this.style.background='#f5f5f5'">
+                            KAL
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // CSS animasyonları ekle
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fadeIn {
+                    from { opacity: 0; }
+                    to { opacity: 1; }
+                }
+                @keyframes slideIn {
+                    from { transform: translateY(-8px); opacity: 0; }
+                    to { transform: translateY(0); opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+
+            // Modal'ı sayfaya ekle
+            document.body.appendChild(modal);
+        }
+
+        // Ana sayfaya git
+        function goToMainPage() {
+            window.location.href = 'index.html';
+        }
+
+        // Tepsi uyarı modal'ını kapat
+        function closeTepsiWarning() {
+            const modal = document.getElementById('tepsi-warning-modal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        // Tablo satırlarına hover efekti
+        document.querySelectorAll('tbody tr').forEach(row => {
+            row.addEventListener('mouseenter', function() {
+                this.style.backgroundColor = '#e3f2fd';
+            });
+            
+            row.addEventListener('mouseleave', function() {
+                this.style.backgroundColor = '';
+            });
+        });
+
+
+
+        // Giden satır hesaplama
+        function calculateGidenRow(input) {
+            const row = input.closest('tr');
+            const kg = parseFloat(row.querySelector('[data-col="3"]').value) || 0;
+            const fiyat = parseFloat(row.querySelector('[data-col="4"]').value) || 0;
+            const kdvSizBtn = row.querySelector('.kdv-siz-btn');
+            
+            // KG ağırlığı × KG fiyatı = Toplam
+            const toplam = kg * fiyat;
+            const toplamInput = row.querySelector('[data-col="5"]');
+            toplamInput.value = toplam.toFixed(2) + ' ₺';
+            
+            // KDV hesaplama (%1) - KDV Dahil butonu aktifse KDV ekle
+            let kdvliToplam;
+            if (kdvSizBtn && kdvSizBtn.textContent === 'KDV Dahil') {
+                // KDV Dahil modunda - %1 KDV ekle (örn: 1462 → 1476.62)
+                const kdv = toplam * 0.01;
+                kdvliToplam = toplam + kdv;
+            } else {
+                // KDV Siz modunda - KDV ekleme (sadece base fiyat)
+                kdvliToplam = toplam;
+            }
+            
+            // KDV'li toplamı göster
+            const kdvliToplamInput = row.querySelector('[data-col="6"]');
+            if (kdvliToplamInput) {
+                kdvliToplamInput.value = kdvliToplam.toFixed(2) + ' ₺';
+            }
+        }
+
+        // Giden toplamları hesaplama
+        function calculateGidenTotals() {
+            let toplamTepsi = 0;
+            let toplamTutar = 0;
+            let toplamKdvli = 0;
+            let toplamAlacak = 0;
+
+            document.querySelectorAll('#giden-tbody tr').forEach((row, index) => {
+                const tepsiAdet = parseFloat(row.querySelector('[data-col="2"]').value) || 0;
+                const toplamText = row.querySelector('[data-col="5"]').value;
+                const toplam = parseFloat(toplamText.replace(' ₺', '')) || 0;
+                const kdvliToplamText = row.querySelector('[data-col="6"]').value;
+                const kdvliToplam = parseFloat(kdvliToplamText.replace(' ₺', '')) || 0;
+                
+                // Her satır için KDV durumunu kontrol et
+                const kdvSizBtn = row.querySelector('.kdv-siz-btn');
+                let satirAlacak;
+                
+                if (kdvSizBtn && kdvSizBtn.textContent === 'KDV Dahil') {
+                    // KDV Dahil modunda - KDV'li toplamı kullan (örn: 1462 → 1476.62)
+                    satirAlacak = kdvliToplam;
+                } else {
+                    // KDV Siz modunda - Normal toplamı kullan (KDV eklenmemiş)
+                    satirAlacak = toplam;
+                }
+
+                toplamTepsi += tepsiAdet;
+                toplamTutar += toplam;
+                toplamKdvli += kdvliToplam;
+                toplamAlacak += satirAlacak;
+            });
+
+            // Özet kutularını güncelle
+            document.getElementById('giden-tepsi-value').textContent = toplamTepsi;
+            // Alacak kısmına her satırın KDV durumuna göre hesaplanan toplam yazılır
+            document.getElementById('giden-alacak-value').textContent = formatTurkishCurrency(toplamAlacak);
+
+            // Toplam satırını güncelle
+            document.getElementById('toplam-giden-tepsi').textContent = toplamTepsi;
+            document.querySelector('#giden-tbody').closest('table').querySelector('tfoot .total-row td:nth-child(6) strong').textContent = formatTurkishCurrency(toplamTutar);
+            document.getElementById('toplam-giden-alacak').textContent = formatTurkishCurrency(toplamKdvli);
+
+            // Gelen tepsi ve ödeme hesaplamalarını da güncelle
+            updateGidenTepsiFromGelen();
+            updateAlacakFromGelenOdeme();
+            
+            // Tepsi verilerini localStorage'a kaydet
+            saveTepsiData();
+            
+            // ALACAK verisini localStorage'a kaydet (genel toplam için)
+            saveAlacakToLocalStorage(toplamAlacak);
+        }
+
+        // Türk para birimi formatı (40.000,00 ₺)
+        function formatTurkishCurrency(amount) {
+            return amount.toLocaleString('tr-TR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + ' ₺';
+        }
+
+        // Tepsi verilerini localStorage'a kaydet
+        function saveTepsiData() {
+            try {
+                const selectedCustomerId = localStorage.getItem('selectedCustomerId');
+                if (!selectedCustomerId) {
+                    console.log('❌ Müşteri ID bulunamadı, tepsi verisi kaydedilemedi');
+                    return;
+                }
+
+                console.log(`=== TEPŞİ VERİSİ KAYDEDİLİYOR - Müşteri ID: ${selectedCustomerId} ===`);
+
+                // Giden tablosundaki toplam tepsi sayısını hesapla
+                let toplamGidenTepsi = 0;
+                document.querySelectorAll('#giden-tbody tr').forEach(row => {
+                    const tepsiAdet = parseFloat(row.querySelector('[data-col="2"]').value) || 0;
+                    toplamGidenTepsi += tepsiAdet;
+                    console.log(`Giden satır tepsi adeti: ${tepsiAdet}`);
+                });
+
+                // Gelen tablosundaki toplam tepsi sayısını hesapla
+                let toplamGelenTepsi = 0;
+                document.querySelectorAll('#gelen-tbody tr').forEach(row => {
+                    const tepsiSayisi = parseFloat(row.querySelector('[data-col="1"]').value) || 0;
+                    toplamGelenTepsi += tepsiSayisi;
+                    console.log(`Gelen satır tepsi sayısı: ${tepsiSayisi}`);
+                });
+
+                // Net giden tepsi = Giden tepsi - Gelen tepsi
+                const netGidenTepsi = toplamGidenTepsi - toplamGelenTepsi;
+
+                // Eğer hiç tepsi girilmemişse kaydetme
+                if (toplamGidenTepsi === 0 && toplamGelenTepsi === 0) {
+                    console.log('Hiç tepsi girilmemiş, localStorage\'a kaydedilmedi');
+                    // Eski verileri temizle
+                    localStorage.removeItem(`giden-tepsi_${selectedCustomerId}`);
+                    localStorage.removeItem(`gelen-tepsi_${selectedCustomerId}`);
+                    return;
+                }
+
+                // Tepsi verilerini localStorage'a kaydet
+                localStorage.setItem(`giden-tepsi_${selectedCustomerId}`, netGidenTepsi.toString());
+                localStorage.setItem(`gelen-tepsi_${selectedCustomerId}`, netGidenTepsi.toString());
+
+                console.log(`✅ Tepsi verileri kaydedildi - Müşteri ID: ${selectedCustomerId}`);
+                console.log(`Toplam Giden Tepsi: ${toplamGidenTepsi}, Gelen Tepsi: ${toplamGelenTepsi}, Net Giden Tepsi: ${netGidenTepsi}`);
+            } catch (error) {
+                console.error('Tepsi verisi kaydedilirken hata oluştu:', error);
+            }
+        }
+
+        // Tepsi verilerini localStorage'dan yükle
+        function loadTepsiData() {
+            try {
+                const selectedCustomerId = localStorage.getItem('selectedCustomerId');
+                if (!selectedCustomerId) {
+                    console.log('❌ Müşteri ID bulunamadı, tepsi verisi yüklenemedi');
+                    return;
+                }
+
+                console.log(`=== TEPŞİ VERİSİ YÜKLENİYOR - Müşteri ID: ${selectedCustomerId} ===`);
+
+                // Giden tepsi verisini yükle
+                const gidenTepsi = localStorage.getItem(`giden-tepsi_${selectedCustomerId}`);
+                if (gidenTepsi) {
+                    console.log(`Giden tepsi verisi yüklendi: ${gidenTepsi}`);
+                }
+
+                // Gelen tepsi verisini yükle
+                const gelenTepsi = localStorage.getItem(`gelen-tepsi_${selectedCustomerId}`);
+                if (gelenTepsi) {
+                    console.log(`Gelen tepsi verisi yüklendi: ${gelenTepsi}`);
+                }
+
+                console.log(`✅ Tepsi verileri yüklendi - Müşteri ID: ${selectedCustomerId}`);
+            } catch (error) {
+                console.error('Tepsi verisi yüklenirken hata oluştu:', error);
+            }
+        }
+
+        // Gelen satır hesaplama
+        function calculateGelenRow(input) {
+            const row = input.closest('tr');
+            const tepsiSayisi = parseFloat(row.querySelector('[data-col="1"]').value) || 0;
+            const odeme = parseFloat(row.querySelector('[data-col="2"]').value) || 0;
+            
+            // Gelen tepsi ve ödeme hesaplamalarını güncelle
+            let toplamGelenTepsi = 0;
+            let toplamGelenOdeme = 0;
+            
+            // Gelen tablosundaki tüm satırları topla
+            document.querySelectorAll('#gelen-tbody tr').forEach((row, index) => {
+                const satirTepsi = parseFloat(row.querySelector('[data-col="1"]').value) || 0;
+                const satirOdeme = parseFloat(row.querySelector('[data-col="2"]').value) || 0;
+                toplamGelenTepsi += satirTepsi;
+                toplamGelenOdeme += satirOdeme;
+            });
+            
+            // Özet kutularını güncelle
+            document.getElementById('gelen-tepsi-value').textContent = toplamGelenTepsi;
+            document.getElementById('gelen-odeme-value').textContent = formatTurkishCurrency(toplamGelenOdeme);
+            
+            // Tablo footer'ını güncelle
+            document.getElementById('toplam-gelen-odeme').textContent = formatTurkishCurrency(toplamGelenOdeme);
+            
+            // Giden tepsi ve alacak hesaplamalarını da güncelle
+            updateGidenTepsiFromGelen();
+            updateAlacakFromGelenOdeme();
+            
+            // Tepsi verilerini localStorage'a kaydet
+            saveTepsiData();
+        }
+
+        // Gelen toplamları hesaplama
+        function calculateGelenTotals() {
+            let toplamGelenTepsi = 0;
+            let toplamGelenOdeme = 0;
+
+            document.querySelectorAll('#gelen-tbody tr').forEach((row, index) => {
+                const tepsiSayisi = parseFloat(row.querySelector('[data-col="1"]').value) || 0;
+                const odeme = parseFloat(row.querySelector('[data-col="2"]').value) || 0;
+                
+                // Gelen tepsi sayısını topla (sayısal değerler)
+                toplamGelenTepsi += tepsiSayisi;
+                // Firma ödemelerini topla
+                toplamGelenOdeme += odeme;
+            });
+
+            // Özet kutularını güncelle
+            // Gelen Tepsi kutusuna toplam gelen tepsi sayısı yazılsın
+            document.getElementById('gelen-tepsi-value').textContent = toplamGelenTepsi;
+            // Gelen Ödeme kutusuna sadece firma ödemelerinin toplamı yazılsın
+            document.getElementById('gelen-odeme-value').textContent = formatTurkishCurrency(toplamGelenOdeme);
+
+            // Toplam satırını güncelle
+            document.getElementById('toplam-gelen-odeme').textContent = formatTurkishCurrency(toplamGelenOdeme);
+        }
+
+        // Bugün butonu fonksiyonu
+        function setToday(button) {
+            const today = new Date().toISOString().split('T')[0];
+            const dateInput = button.previousElementSibling;
+            dateInput.value = today;
+            
+            // Tarih değiştiğinde bugün butonunu kontrol et
+            checkTodayButton(button);
+        }
+        
+        // Bugün butonunu kontrol et
+        function checkTodayButton(button) {
+            const dateInput = button.previousElementSibling;
+            const selectedDate = dateInput.value;
+            const today = new Date().toISOString().split('T')[0];
+            
+            if (selectedDate !== today) {
+                // Bugün değilse butonu kaldır
+                button.style.display = 'none';
+            } else {
+                // Bugünse butonu göster
+                button.style.display = 'inline-block';
+            }
+        }
+
+        // KDV Siz butonu fonksiyonu
+        function toggleKdv(button) {
+            const row = button.closest('tr');
+            const kgInput = row.querySelector('[data-col="3"]');
+            const fiyatInput = row.querySelector('[data-col="4"]');
+            
+            if (button.textContent === 'KDV Siz') {
+                // KDV Siz modundan KDV Dahil moduna geç - KDV'yi ekle
+                button.textContent = 'KDV Dahil';
+                button.style.background = 'linear-gradient(135deg, #28a745, #20c997)';
+            } else {
+                // KDV Dahil modundan KDV Siz moduna geç - KDV'yi çıkar
+                button.textContent = 'KDV Siz';
+                button.style.background = 'linear-gradient(135deg, #6c757d, #495057)';
+            }
+            
+            // Satırı yeniden hesapla
+            if (kgInput.value && fiyatInput.value) {
+                calculateGidenRow(fiyatInput);
+            }
+            
+            // KDV durumu değiştiğinde toplamları da güncelle
+            calculateGidenTotals();
+        }
+
+        // Giden tablosu için 1 satır oluştur
+        function createGidenRows() {
+            const tbody = document.getElementById('giden-tbody');
+            tbody.innerHTML = '';
+
+            // Sadece 1 satır oluştur
+            addGidenRow();
+
+            // Event listener'ları ekle
+            addGidenEventListeners();
+        }
+
+        // Giden tablosuna yeni satır ekle
+        function addGidenRow() {
+            const tbody = document.getElementById('giden-tbody');
+                const row = document.createElement('tr');
+            const rowIndex = rowCounter++;
+            
+                row.innerHTML = `
+                    <td>
+                    <input type="date" class="editable-cell date-input" data-row="${rowIndex}" data-col="0">
+                        <button type="button" class="today-btn" onclick="setToday(this)">Bugün</button>
+                    </td>
+                <td>
+                    <select class="editable-cell product-select" data-row="${rowIndex}" data-col="1">
+                            <option value="">Ürün Seçiniz</option>
+                            <option value="Su Böreği">Su Böreği</option>
+                            <option value="Kol Böreği">Kol Böreği</option>
+                            <option value="Cevizli Klasikler">Cevizli Klasikler</option>
+                            <option value="Cevizli Çeşitler">Cevizli Çeşitler</option>
+                            <option value="Fıstıklı Klasikler">Fıstıklı Klasikler</option>
+                            <option value="Fıstıklı Çeşitler">Fıstıklı Çeşitler</option>
+                        </select>
+                    </td>
+                <td><input type="number" class="editable-cell" placeholder="Adet" data-row="${rowIndex}" data-col="2" min="0"></td>
+                <td><input type="number" class="editable-cell" placeholder="KG" data-row="${rowIndex}" data-col="3" step="0.01" min="0"></td>
+                    <td>
+                    <input type="number" class="editable-cell" placeholder="₺" data-row="${rowIndex}" data-col="4" step="0.01" min="0">
+                    <button type="button" class="kdv-siz-btn" onclick="toggleKdv(this)" data-row="${rowIndex}">KDV Siz</button>
+                    </td>
+                <td><input type="text" class="editable-cell currency" placeholder="0,00 ₺" data-row="${rowIndex}" data-col="5" readonly></td>
+                <td><input type="text" class="editable-cell currency" placeholder="0,00 ₺" data-row="${rowIndex}" data-col="6" readonly></td>
+                `;
+            
+                tbody.appendChild(row);
+            addRowEventListeners(row);
+        }
+
+        // Gelen tablosu için 1 satır oluştur
+        function createGelenRows() {
+            const tbody = document.getElementById('gelen-tbody');
+            tbody.innerHTML = '';
+
+            // Sadece 1 satır oluştur
+            addGelenRow();
+
+            // Event listener'ları ekle
+            addGelenEventListeners();
+        }
+
+        // Gelen tablosuna yeni satır ekle
+        function addGelenRow() {
+            const tbody = document.getElementById('gelen-tbody');
+                const row = document.createElement('tr');
+            const rowIndex = rowCounter++;
+            
+                row.innerHTML = `
+                    <td>
+                    <input type="date" class="editable-cell date-input" data-row="${rowIndex}" data-col="0">
+                        <button type="button" class="today-btn" onclick="setToday(this)">Bugün</button>
+                    </td>
+                <td><input type="number" class="editable-cell" placeholder="Tepsi Sayısı" data-row="${rowIndex}" data-col="1" min="0"></td>
+                <td><input type="number" class="editable-cell currency" placeholder="0,00 ₺" data-row="${rowIndex}" data-col="2" step="0.01" min="0"></td>
+                `;
+            
+                tbody.appendChild(row);
+            addRowEventListeners(row);
+        }
+
+
+
+        // Satır event listener'ları ekle
+        function addRowEventListeners(row) {
+            const inputs = row.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                // Sayısal alanlar için sadece sayı girişi kontrolü
+                if (input.type === 'number') {
+                    input.addEventListener('keypress', function(e) {
+                        // Sadece sayı, nokta, virgül, backspace, delete, arrow keys ve tab tuşlarına izin ver
+                        const allowedKeys = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.', ',', 'Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab'];
+                        
+                        if (!allowedKeys.includes(e.key) && !allowedKeys.includes(e.code)) {
+                            e.preventDefault();
+                            alert('Sadece sayısal değerler girebilirsiniz!');
+                            return false;
+                        }
+                    });
+                    
+                    // Paste event'i için de kontrol
+                    input.addEventListener('paste', function(e) {
+                        const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+                        if (!/^[0-9.,]+$/.test(pastedText)) {
+                            e.preventDefault();
+                            alert('Sadece sayısal değerler yapıştırabilirsiniz!');
+                            return false;
+                        }
+                    });
+                }
+                
+                input.addEventListener('input', function() {
+                    // Eğer tarih değiştiyse bugün butonunu kontrol et
+                    if (this.getAttribute('data-col') === '0') {
+                        const todayBtn = this.nextElementSibling;
+                        if (todayBtn && todayBtn.classList.contains('today-btn')) {
+                            checkTodayButton(todayBtn);
+                        }
+                    }
+                    
+                    // Giden tablosu için hesaplama
+                    if (this.closest('#giden-tbody')) {
+                        calculateGidenRow(this);
+                        calculateGidenTotals();
+                    }
+                    
+                    // Gelen tablosu için hesaplama
+                    if (this.closest('#gelen-tbody')) {
+                        calculateGelenRow(this);
+                    }
+                    
+                    // Veri değiştiğinde otomatik kaydet (2 saniye gecikme ile)
+                    clearTimeout(window.autoSaveTimeout);
+                    window.autoSaveTimeout = setTimeout(() => {
+                        saveFisData();
+                    }, 2000);
+                });
+                
+                // Ürün seçimi için change event listener ekle
+                if (input.classList.contains('product-select')) {
+                    input.addEventListener('change', function() {
+                        // Seçilen ürünün tam adını göster
+                        this.selectedOptions[0].text = this.value;
+                        
+                        // Eğer Su Böreği veya Kol Böreği seçildiyse KG ağırlığını otomatik doldur
+                        const row = this.closest('tr');
+                        const kgInput = row.querySelector('[data-col="3"]');
+                        const tepsiAdetInput = row.querySelector('[data-col="2"]');
+                        
+                        if (kgInput) {
+                            if (this.value === 'Su Böreği') {
+                                // Tepsi adeti varsa çarp, yoksa sadece 3.5 yaz
+                                const tepsiAdet = parseFloat(tepsiAdetInput.value) || 0;
+                                if (tepsiAdet > 0) {
+                                    kgInput.value = (tepsiAdet * 3.5).toFixed(1);
+                                } else {
+                                    kgInput.value = '3.5';
+                                }
+                                // KG değiştiğinde toplamı hesapla
+                                calculateGidenRow(kgInput);
+                            } else if (this.value === 'Kol Böreği') {
+                                // Tepsi adeti varsa çarp, yoksa sadece 3.1 yaz
+                                const tepsiAdet = parseFloat(tepsiAdetInput.value) || 0;
+                                if (tepsiAdet > 0) {
+                                    kgInput.value = (tepsiAdet * 3.1).toFixed(1);
+                                } else {
+                                    kgInput.value = '3.1';
+                                }
+                                // KG değiştiğinde toplamı hesapla
+                                calculateGidenRow(kgInput);
+                            } else if (this.value === 'Cevizli Klasikler') {
+                                // Tepsi adeti varsa çarp, yoksa sadece 4.3 yaz
+                                const tepsiAdet = parseFloat(tepsiAdetInput.value) || 0;
+                                if (tepsiAdet > 0) {
+                                    kgInput.value = (tepsiAdet * 4.3).toFixed(1);
+                                } else {
+                                    kgInput.value = '4.3';
+                                }
+                                // KG değiştiğinde toplamı hesapla
+                                calculateGidenRow(kgInput);
+                            } else if (this.value === 'Cevizli Çeşitler') {
+                                // Tepsi adeti varsa çarp, yoksa sadece 4.4 yaz
+                                const tepsiAdet = parseFloat(tepsiAdetInput.value) || 0;
+                                if (tepsiAdet > 0) {
+                                    kgInput.value = (tepsiAdet * 4.4).toFixed(1);
+                                } else {
+                                    kgInput.value = '4.4';
+                                }
+                                // KG değiştiğinde toplamı hesapla
+                                calculateGidenRow(kgInput);
+                            } else if (this.value === 'Fıstıklı Klasikler') {
+                                // Tepsi adeti varsa çarp, yoksa sadece 4.3 yaz
+                                const tepsiAdet = parseFloat(tepsiAdetInput.value) || 0;
+                                if (tepsiAdet > 0) {
+                                    kgInput.value = (tepsiAdet * 4.3).toFixed(1);
+                                } else {
+                                    kgInput.value = '4.3';
+                                }
+                                // KG değiştiğinde toplamı hesapla
+                                calculateGidenRow(kgInput);
+                            } else if (this.value === 'Fıstıklı Çeşitler') {
+                                // Tepsi adeti varsa çarp, yoksa sadece 4.3 yaz
+                                const tepsiAdet = parseFloat(tepsiAdetInput.value) || 0;
+                                if (tepsiAdet > 0) {
+                                    kgInput.value = (tepsiAdet * 4.3).toFixed(1);
+                                } else {
+                                    kgInput.value = '4.3';
+                                }
+                                // KG değiştiğinde toplamı hesapla
+                                calculateGidenRow(kgInput);
+                            }
+                        }
+                        
+                        // Eğer tepsi adeti de varsa KG ağırlığını güncelle
+                        if (tepsiAdetInput && tepsiAdetInput.value) {
+                            const tepsiAdet = parseFloat(tepsiAdetInput.value);
+                            if (kgInput && kgInput.value) {
+                                if (this.value === 'Su Böreği') {
+                                    kgInput.value = (tepsiAdet * 3.5).toFixed(1);
+                                } else if (this.value === 'Kol Böreği') {
+                                    kgInput.value = (tepsiAdet * 3.1).toFixed(1);
+                                } else if (this.value === 'Cevizli Klasikler') {
+                                    kgInput.value = (tepsiAdet * 4.3).toFixed(1);
+                                } else if (this.value === 'Cevizli Çeşitler') {
+                                    kgInput.value = (tepsiAdet * 4.4).toFixed(1);
+                                } else if (this.value === 'Fıstıklı Klasikler') {
+                                    kgInput.value = (tepsiAdet * 4.3).toFixed(1);
+                                } else if (this.value === 'Fıstıklı Çeşitler') {
+                                    kgInput.value = (tepsiAdet * 4.3).toFixed(1);
+                                }
+                                // KG değiştiğinde toplamı hesapla
+                                calculateGidenRow(kgInput);
+                            }
+                        }
+                        
+                        // Eğer KG ağırlığı ve KG fiyatı varsa toplamı hesapla
+                        if (kgInput && kgInput.value && row.querySelector('[data-col="4"]').value) {
+                            calculateGidenRow(kgInput);
+                        }
+                        
+                        // Veri değiştiğinde otomatik kaydet (2 saniye gecikme ile)
+                        clearTimeout(window.autoSaveTimeout);
+                        window.autoSaveTimeout = setTimeout(() => {
+                            saveFisData();
+                        }, 2000);
+                    });
+                }
+            });
+        }
+
+        // Giden tablosu event listener'ları
+        function addGidenEventListeners() {
+            document.querySelectorAll('#giden-table input, #giden-table select').forEach(input => {
+                
+                // Sayısal alanlar için sadece sayı girişi kontrolü
+                if (input.type === 'number') {
+                    input.addEventListener('keypress', function(e) {
+                        // Sadece sayı, nokta, virgül, backspace, delete, arrow keys ve tab tuşlarına izin ver
+                        const allowedKeys = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.', ',', 'Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab'];
+                        
+                        if (!allowedKeys.includes(e.key) && !allowedKeys.includes(e.code)) {
+                            e.preventDefault();
+                            alert('Sadece sayısal değerler girebilirsiniz!');
+                            return false;
+                        }
+                    });
+                    
+                    // Paste event'i için de kontrol
+                    input.addEventListener('paste', function(e) {
+                        const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+                        if (!/^[0-9.,]+$/.test(pastedText)) {
+                            e.preventDefault();
+                            alert('Sadece sayısal değerler yapıştırabilirsiniz!');
+                            return false;
+                        }
+                    });
+                }
+                
+                input.addEventListener('input', function() {
+                    console.log('Giden input event tetiklendi:', this.value, 'Data-col:', this.getAttribute('data-col'));
+                    
+                    // Eğer tarih değiştiyse bugün butonunu kontrol et
+                    if (this.getAttribute('data-col') === '0') {
+                        const todayBtn = this.nextElementSibling;
+                        if (todayBtn && todayBtn.classList.contains('today-btn')) {
+                            checkTodayButton(todayBtn);
+                        }
+                    }
+                    
+                    // Eğer KG ağırlığı veya KG fiyatı değiştiyse toplamı hesapla
+                    if (this.getAttribute('data-col') === '3' || this.getAttribute('data-col') === '4') {
+                        calculateGidenRow(this);
+                    }
+                    // Her değişiklikte toplamları güncelle
+                    calculateGidenTotals();
+                    
+                    // Giden tablosu değiştiğinde gelen tablosundaki hesaplamaları da güncelle
+                    updateGidenTepsiFromGelen();
+                    
+                    // Alacaktan gelen ödemeyi düş
+                    updateAlacakFromGelenOdeme();
+                    
+                    // Veri değiştiğinde otomatik kaydet (2 saniye gecikme ile)
+                    clearTimeout(window.autoSaveTimeout);
+                    window.autoSaveTimeout = setTimeout(() => {
+                        saveFisData();
+                    }, 2000);
+                });
+
+                // Ürün seçimi için change event listener ekle
+                if (input.classList.contains('product-select')) {
+                    input.addEventListener('change', function() {
+                        // Seçilen ürünün tam adını göster
+                        this.selectedOptions[0].text = this.value;
+                        
+                        // Eğer Su Böreği veya Kol Böreği seçildiyse KG ağırlığını otomatik doldur
+                        const row = this.closest('tr');
+                        const kgInput = row.querySelector('[data-col="3"]');
+                        const tepsiAdetInput = row.querySelector('[data-col="2"]');
+                        
+                        if (kgInput) {
+                            if (this.value === 'Su Böreği') {
+                                // Tepsi adeti varsa çarp, yoksa sadece 3.5 yaz
+                                const tepsiAdet = parseFloat(tepsiAdetInput.value) || 0;
+                                if (tepsiAdet > 0) {
+                                    kgInput.value = (tepsiAdet * 3.5).toFixed(1);
+                                } else {
+                                    kgInput.value = '3.5';
+                                }
+                                // KG değiştiğinde toplamı hesapla
+                                calculateGidenRow(kgInput);
+                            } else if (this.value === 'Kol Böreği') {
+                                // Tepsi adeti varsa çarp, yoksa sadece 3.1 yaz
+                                const tepsiAdet = parseFloat(tepsiAdetInput.value) || 0;
+                                if (tepsiAdet > 0) {
+                                    kgInput.value = (tepsiAdet * 3.1).toFixed(1);
+                                } else {
+                                    kgInput.value = '3.1';
+                                }
+                                // KG değiştiğinde toplamı hesapla
+                                calculateGidenRow(kgInput);
+                            } else if (this.value === 'Cevizli Klasikler') {
+                                // Tepsi adeti varsa çarp, yoksa sadece 4.3 yaz
+                                const tepsiAdet = parseFloat(tepsiAdetInput.value) || 0;
+                                if (tepsiAdet > 0) {
+                                    kgInput.value = (tepsiAdet * 4.3).toFixed(1);
+                                } else {
+                                    kgInput.value = '4.3';
+                                }
+                                // KG değiştiğinde toplamı hesapla
+                                calculateGidenRow(kgInput);
+                            } else if (this.value === 'Cevizli Çeşitler') {
+                                // Tepsi adeti varsa çarp, yoksa sadece 4.4 yaz
+                                const tepsiAdet = parseFloat(tepsiAdetInput.value) || 0;
+                                if (tepsiAdet > 0) {
+                                    kgInput.value = (tepsiAdet * 4.4).toFixed(1);
+                                } else {
+                                    kgInput.value = '4.4';
+                                }
+                                // KG değiştiğinde toplamı hesapla
+                                calculateGidenRow(kgInput);
+                            } else if (this.value === 'Fıstıklı Klasikler') {
+                                // Tepsi adeti varsa çarp, yoksa sadece 4.2 yaz
+                                const tepsiAdet = parseFloat(tepsiAdetInput.value) || 0;
+                                if (tepsiAdet > 0) {
+                                    kgInput.value = (tepsiAdet * 4.2).toFixed(1);
+                                } else {
+                                    kgInput.value = '4.2';
+                                }
+                                // KG değiştiğinde toplamı hesapla
+                                calculateGidenRow(kgInput);
+                            } else if (this.value === 'Fıstıklı Çeşitler') {
+                                // Tepsi adeti varsa çarp, yoksa sadece 4.3 yaz
+                                const tepsiAdet = parseFloat(tepsiAdetInput.value) || 0;
+                                if (tepsiAdet > 0) {
+                                    kgInput.value = (tepsiAdet * 4.3).toFixed(1);
+                                } else {
+                                    kgInput.value = '4.3';
+                                }
+                                // KG değiştiğinde toplamı hesapla
+                                calculateGidenRow(kgInput);
+                            }
+                        }
+                    });
+                }
+
+                // Tepsi adeti değiştiğinde KG ağırlığını otomatik güncelle
+                if (input.getAttribute('data-col') === '2') {
+                    input.addEventListener('input', function() {
+                        const row = this.closest('tr');
+                        const productSelect = row.querySelector('.product-select');
+                        const kgInput = row.querySelector('[data-col="3"]');
+                        
+                        if (productSelect && kgInput) {
+                            const selectedProduct = productSelect.value;
+                            const tepsiAdet = parseFloat(this.value) || 0;
+                            
+                            if (selectedProduct === 'Su Böreği') {
+                                if (tepsiAdet > 0) {
+                                    kgInput.value = (tepsiAdet * 3.5).toFixed(1);
+                                } else {
+                                    kgInput.value = '3.5';
+                                }
+                            } else if (selectedProduct === 'Kol Böreği') {
+                                if (tepsiAdet > 0) {
+                                    kgInput.value = (tepsiAdet * 3.1).toFixed(1);
+                                } else {
+                                    kgInput.value = '3.1';
+                                }
+                            } else if (selectedProduct === 'Cevizli Klasikler') {
+                                if (tepsiAdet > 0) {
+                                    kgInput.value = (tepsiAdet * 4.3).toFixed(1);
+                                } else {
+                                    kgInput.value = '4.3';
+                                }
+                            } else if (selectedProduct === 'Cevizli Çeşitler') {
+                                if (tepsiAdet > 0) {
+                                    kgInput.value = (tepsiAdet * 4.4).toFixed(1);
+                                } else {
+                                    kgInput.value = '4.4';
+                                }
+                            } else if (selectedProduct === 'Fıstıklı Klasikler') {
+                                if (tepsiAdet > 0) {
+                                    kgInput.value = (tepsiAdet * 4.2).toFixed(1);
+                                } else {
+                                    kgInput.value = '4.2';
+                                }
+                            } else if (selectedProduct === 'Fıstıklı Çeşitler') {
+                                if (tepsiAdet > 0) {
+                                    kgInput.value = (tepsiAdet * 4.3).toFixed(1);
+                                } else {
+                                    kgInput.value = '4.3';
+                                }
+                            }
+                            
+                            // KG değiştiğinde toplamı hesapla
+                            calculateGidenRow(kgInput);
+                        }
+                        
+                        // Veri değiştiğinde otomatik kaydet (2 saniye gecikme ile)
+                        clearTimeout(window.autoSaveTimeout);
+                        window.autoSaveTimeout = setTimeout(() => {
+                            saveFisData();
+                        }, 2000);
+                    });
+                }
+            });
+            
+            console.log('Giden event listener\'lar eklendi');
+        }
+
+        // Gelen tablosu event listener'ları (eski fonksiyon - artık kullanılmıyor)
+        function addGelenEventListeners() {
+            // Bu fonksiyon artık kullanılmıyor, addRowEventListeners kullanılıyor
+        }
+
+        // Gelen tepsi sayısı girildiğinde giden tepsi sayısından düş
+        function updateGidenTepsiFromGelen() {
+            let toplamGelenTepsi = 0;
+            
+            // Gelen tablosundaki tepsi sayılarını topla (sayısal değerler)
+            document.querySelectorAll('#gelen-tbody tr').forEach(row => {
+                const tepsiSayisi = parseFloat(row.querySelector('[data-col="1"]').value) || 0;
+                toplamGelenTepsi += tepsiSayisi;
+            });
+            
+            // Giden tablosundaki toplam tepsi sayısını hesapla
+            let toplamGidenTepsi = 0;
+            document.querySelectorAll('#giden-tbody tr').forEach(row => {
+                const tepsiAdet = parseFloat(row.querySelector('[data-col="2"]').value) || 0;
+                toplamGidenTepsi += tepsiAdet;
+            });
+            
+            // Net giden tepsi = Giden tepsi - Gelen tepsi (negatif olabilir)
+            const netGidenTepsi = toplamGidenTepsi - toplamGelenTepsi;
+            
+            // Giden tepsi özet kutusunu güncelle (net değer)
+            document.getElementById('giden-tepsi-value').textContent = netGidenTepsi;
+            
+            // Toplam satırını da güncelle (net değer)
+            document.getElementById('toplam-giden-tepsi').textContent = netGidenTepsi;
+            
+            // Gelen tepsi kutusunu da güncelle
+            document.getElementById('gelen-tepsi-value').textContent = toplamGelenTepsi;
+            
+            // Tepsi verilerini localStorage'a kaydet
+            saveTepsiData();
+        }
+
+        // ALACAK verisini localStorage'a kaydet (genel toplam için)
+        function saveAlacakToLocalStorage(netAlacak) {
+            try {
+                // Seçili müşteri ID'sini al
+                const selectedCustomerId = localStorage.getItem('selectedCustomerId');
+                if (selectedCustomerId) {
+                                    // ALACAK verisini müşteri ID'si ile kaydet
+                localStorage.setItem(`fis-takip-alacak-${selectedCustomerId}`, netAlacak.toString());
+                console.log(`✅ ALACAK verisi localStorage'a kaydedildi: Müşteri ID: ${selectedCustomerId}, Tutar: ${netAlacak.toFixed(2)}`);
+                } else {
+                    console.log('Müşteri ID bulunamadı, ALACAK verisi kaydedilemedi');
+                }
+            } catch (error) {
+                console.error('ALACAK verisi kaydedilirken hata:', error);
+            }
+        }
+
+        // Müşteri bilgisini kontrol et ve göster
+        function checkAndDisplayCustomerInfo() {
+            try {
+                const selectedCustomer = localStorage.getItem('selectedCustomer');
+                const selectedCustomerId = localStorage.getItem('selectedCustomerId');
+                
+                if (selectedCustomer && selectedCustomerId) {
+                    const customer = JSON.parse(selectedCustomer);
+                    console.log('=== MÜŞTERİ BİLGİSİ KONTROL EDİLİYOR ===');
+                    console.log('Seçili müşteri:', customer);
+                    console.log('Müşteri ID:', selectedCustomerId);
+                    
+                    // Müşteri bilgisini sayfada göster
+                    const customerInfo = document.getElementById('customerInfo');
+                    const customerName = document.getElementById('selectedCustomerName');
+                    const customerType = document.getElementById('selectedCustomerType');
+                    
+                    if (customerInfo && customerName && customerType) {
+                        customerName.textContent = customer.name;
+                        
+                        if (customer.type === 'toptan') {
+                            customerType.textContent = '🏪 Toptan Müşteri';
+                        } else if (customer.type === 'kurumsal') {
+                            customerType.textContent = '🏢 Kurumsal Müşteri';
+                        } else {
+                            customerType.textContent = '❓ Bilinmeyen Tip';
+                        }
+                        
+                        customerInfo.style.display = 'block';
+                        console.log('Müşteri bilgisi sayfada gösterildi');
+                    }
+                    
+                    // Sayfa başlığını müşteri adı ile güncelle
+                    const pageTitle = document.querySelector('title');
+                    if (pageTitle) {
+                        pageTitle.textContent = `Fiş Takip - ${customer.name}`;
+                    }
+                    
+                } else {
+                    console.log('❌ Müşteri bilgisi bulunamadı!');
+                    console.log('selectedCustomer:', selectedCustomer);
+                    console.log('selectedCustomerId:', selectedCustomerId);
+                    
+                    // Müşteri bilgisi yoksa ana sayfaya yönlendir
+                    if (confirm('Müşteri bilgisi bulunamadı! Ana sayfaya yönlendirileceksiniz.')) {
+                        window.location.href = 'fis-takip-giris.html';
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Müşteri bilgisi kontrol edilirken hata:', error);
+            }
+        }
+
+        // ALACAK verisini localStorage'dan yükle (genel toplam için)
+        function loadAlacakFromLocalStorage() {
+            try {
+                // Seçili müşteri ID'sini al
+                const selectedCustomerId = localStorage.getItem('selectedCustomerId');
+                if (selectedCustomerId) {
+                    // ALACAK verisini localStorage'dan oku
+                    const savedAlacak = localStorage.getItem(`fis-takip-alacak-${selectedCustomerId}`);
+                    if (savedAlacak) {
+                        const alacakTutari = parseFloat(savedAlacak);
+                        console.log(`ALACAK verisi yüklendi: Müşteri ID: ${selectedCustomerId}, Tutar: ${alacakTutari.toFixed(2)}`);
+                        
+                        // ALACAK kutusunu güncelle
+                        const alacakKutusu = document.getElementById('giden-alacak-value');
+                        if (alacakKutusu) {
+                            alacakKutusu.textContent = formatTurkishCurrency(alacakTutari);
+                            console.log('✅ ALACAK kutusu güncellendi:', formatTurkishCurrency(alacakTutari));
+                        }
+                    } else {
+                        console.log(`Müşteri ID: ${selectedCustomerId} için kaydedilmiş ALACAK verisi bulunamadı`);
+                    }
+
+                    console.log(`✅ ALACAK verisi yüklendi - Müşteri ID: ${selectedCustomerId}`);
+                } else {
+                    console.log('❌ Müşteri ID bulunamadı, ALACAK verisi yüklenemedi');
+                }
+            } catch (error) {
+                console.error('ALACAK verisi yüklenirken hata:', error);
+            }
+        }
+
+        // Gelen ödeme girildiğinde alacaktan düş
+        function updateAlacakFromGelenOdeme() {
+            console.log('=== updateAlacakFromGelenOdeme ÇALIŞTI ===');
+            
+            let toplamGelenOdeme = 0;
+            
+            // Gelen tablosundaki toplam ödemeyi hesapla (sayısal değerler)
+            document.querySelectorAll('#gelen-tbody tr').forEach(row => {
+                const odeme = parseFloat(row.querySelector('[data-col="2"]').value) || 0;
+                toplamGelenOdeme += odeme;
+                console.log('Gelen ödeme satırı:', odeme);
+            });
+            
+            // Giden tablosundaki toplam KDV'li alacak tutarını hesapla
+            let toplamKdvliAlacak = 0;
+            document.querySelectorAll('#giden-tbody tr').forEach(row => {
+                const kdvliToplamText = row.querySelector('[data-col="6"]').value;
+                const kdvliToplam = parseFloat(kdvliToplamText.replace(' ₺', '')) || 0;
+                toplamKdvliAlacak += kdvliToplam;
+                console.log('Giden KDV\'li alacak satırı:', kdvliToplam);
+            });
+            
+            console.log('Toplam KDV\'li Alacak:', toplamKdvliAlacak);
+            console.log('Toplam Gelen Ödeme:', toplamGelenOdeme);
+            
+            // Net alacak = Toplam KDV'li alacak - Gelen ödeme (negatif olabilir)
+            const netAlacak = toplamKdvliAlacak - toplamGelenOdeme;
+            console.log('Net Alacak:', netAlacak);
+            
+            // Alacak özet kutusunu güncelle
+            const alacakKutusu = document.getElementById('giden-alacak-value');
+            if (alacakKutusu) {
+                alacakKutusu.textContent = formatTurkishCurrency(netAlacak);
+                console.log('Alacak kutusu güncellendi:', formatTurkishCurrency(netAlacak));
+            } else {
+                console.error('Alacak kutusu bulunamadı!');
+            }
+            
+            // Toplam satırını da güncelle
+            const toplamSatir = document.getElementById('toplam-giden-alacak');
+            if (toplamSatir) {
+                toplamSatir.textContent = formatTurkishCurrency(netAlacak);
+                console.log('Toplam satır güncellendi:', formatTurkishCurrency(netAlacak));
+            } else {
+                console.error('Toplam satır bulunamadı!');
+            }
+            
+            // Gelen ödeme kutusunu da güncelle
+            const gelenOdemeKutusu = document.getElementById('gelen-odeme-value');
+            if (gelenOdemeKutusu) {
+                gelenOdemeKutusu.textContent = formatTurkishCurrency(toplamGelenOdeme);
+                console.log('Gelen ödeme kutusu güncellendi:', formatTurkishCurrency(toplamGelenOdeme));
+            } else {
+                console.error('Gelen ödeme kutusu bulunamadı!');
+            }
+            
+            // ALACAK verisini localStorage'a kaydet (genel toplam için)
+            saveAlacakToLocalStorage(netAlacak);
+        }
+
+
+
+
+        // Sayfayı yazdır
+        function printPage() {
+            // Yazdırma için özel CSS ekle
+            const printStyle = document.createElement('style');
+            printStyle.id = 'print-style';
+            printStyle.textContent = `
+                @media print {
+                    body * {
+                        visibility: hidden;
+                    }
+                    .print-section, .print-section * {
+                        visibility: visible;
+                    }
+                    .print-section {
+                        position: absolute;
+                        left: 0;
+                        top: 0;
+                        width: 100%;
+                    }
+                    .no-print {
+                        display: none !important;
+                    }
+                    table {
+                        border-collapse: collapse;
+                        width: 100%;
+                        font-size: 9px;
+                    }
+                    th, td {
+                        border: 1px solid #000;
+                        padding: 4px 6px;
+                        text-align: center;
+                        font-size: 9px;
+                        vertical-align: middle;
+                    }
+                    th {
+                        background-color: #e0e0e0 !important;
+                        color: #000 !important;
+                        font-weight: bold;
+                        font-size: 9px;
+                    }
+                    .summary-box {
+                        border: 1px solid #000;
+                        margin: 8px 0;
+                        padding: 8px;
+                        background-color: #f9f9f9 !important;
+                    }
+                    .summary-box h3 {
+                        margin: 0 0 5px 0;
+                        color: #000 !important;
+                        font-size: 11px;
+                        font-weight: bold;
+                    }
+                    .summary-box p {
+                        margin: 3px 0;
+                        color: #000 !important;
+                        font-size: 10px;
+                    }
+                    h1 {
+                        font-size: 16px !important;
+                        margin-bottom: 15px !important;
+                    }
+                    p {
+                        font-size: 10px !important;
+                        margin-bottom: 15px !important;
+                    }
+                }
+            `;
+            document.head.appendChild(printStyle);
+            
+            // Yazdırma bölümünü oluştur
+            const printSection = document.createElement('div');
+            printSection.className = 'print-section';
+            
+            // Başlık ve tarih/saat konteynerı
+            const headerContainer = document.createElement('div');
+            headerContainer.style.position = 'relative';
+            headerContainer.style.marginBottom = '20px';
+            
+            // Başlık
+            const title = document.createElement('h1');
+            title.textContent = 'GİDEN TEPSİ FİŞ TAKİP EKSTRESİ';
+            title.style.textAlign = 'center';
+            title.style.margin = '0';
+            headerContainer.appendChild(title);
+            
+            // Sağ üst köşede tarih ve saat
+            const dateTime = document.createElement('div');
+            const now = new Date();
+            const currentDate = now.toLocaleDateString('tr-TR');
+            const currentTime = now.toLocaleTimeString('tr-TR');
+            dateTime.textContent = `${currentDate} ${currentTime}`;
+            dateTime.style.position = 'absolute';
+            dateTime.style.top = '0';
+            dateTime.style.right = '0';
+            dateTime.style.fontSize = '12px';
+            dateTime.style.fontWeight = 'bold';
+            dateTime.style.color = '#333';
+            headerContainer.appendChild(dateTime);
+            
+            printSection.appendChild(headerContainer);
+            
+            // Tarih
+            const date = document.createElement('p');
+            date.textContent = `Tarih: ${new Date().toLocaleDateString('tr-TR')}`;
+            date.style.marginBottom = '20px';
+            printSection.appendChild(date);
+            
+            // Özet bilgiler
+            const summary = document.createElement('div');
+            summary.className = 'summary-box';
+            summary.style.display = 'flex';
+            summary.style.justifyContent = 'space-between';
+            summary.style.alignItems = 'center';
+            summary.style.padding = '15px';
+            summary.style.marginBottom = '20px';
+            
+            // Kalan Tepsi (Giden Tepsi)
+            const kalanTepsi = document.createElement('div');
+            kalanTepsi.style.textAlign = 'center';
+            kalanTepsi.style.flex = '1';
+            kalanTepsi.innerHTML = `
+                <div style="font-size: 14px; font-weight: bold; margin-bottom: 5px; color: #333;">KALAN TEPSİ</div>
+                <div style="font-size: 18px; font-weight: bold; color: #ff6b6b;">${document.getElementById('giden-tepsi-value').textContent || '0'}</div>
+            `;
+            
+            // Kalan Borç (Giden Alacak)
+            const kalanBorc = document.createElement('div');
+            kalanBorc.style.textAlign = 'center';
+            kalanBorc.style.flex = '1';
+            kalanBorc.innerHTML = `
+                <div style="font-size: 14px; font-weight: bold; margin-bottom: 5px; color: #333;">KALAN BORÇ</div>
+                <div style="font-size: 18px; font-weight: bold; color: #ff6b6b;">${document.getElementById('giden-alacak-value').textContent || '0,00 ₺'}</div>
+            `;
+            
+            summary.appendChild(kalanTepsi);
+            summary.appendChild(kalanBorc);
+            printSection.appendChild(summary);
+            
+            // Giden Tepsi tablosu oluştur
+            const gidenTable = document.createElement('table');
+            gidenTable.style.width = '100%';
+            gidenTable.style.minWidth = '1000px';
+            gidenTable.style.borderCollapse = 'collapse';
+            gidenTable.style.marginTop = '20px';
+            
+            // Tablo başlığı
+            const thead = document.createElement('thead');
+            const headerRow = document.createElement('tr');
+            const headers = ['TARİH', 'ÜRÜN ADI', 'GİDEN TEPSİ ADET', 'KG AĞIRLIĞI', 'KG FİYATI', 'TOPLAM', 'KDV (%1)'];
+            
+            headers.forEach(headerText => {
+                const th = document.createElement('th');
+                th.textContent = headerText;
+                th.style.border = '1px solid #000';
+                th.style.padding = '4px 6px';
+                th.style.backgroundColor = '#e0e0e0';
+                th.style.fontSize = '9px';
+                headerRow.appendChild(th);
+            });
+            thead.appendChild(headerRow);
+            gidenTable.appendChild(thead);
+            
+            // Tablo gövdesi
+            const tbody = document.createElement('tbody');
+            
+            // Giden satırları ekle
+            document.querySelectorAll('#giden-tbody tr').forEach(row => {
+                const tarihInput = row.querySelector('[data-col="0"]');
+                let tarih = '';
+                if (tarihInput && tarihInput.value) {
+                    // Tarihi Türkçe formatına çevir (15.05.2025)
+                    const date = new Date(tarihInput.value);
+                    tarih = date.toLocaleDateString('tr-TR', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric'
+                    });
+                }
+                const urun = row.querySelector('[data-col="1"]').value || '';
+                const tepsi = row.querySelector('[data-col="2"]').value || '';
+                const kg = row.querySelector('[data-col="3"]').value || '';
+                const fiyat = row.querySelector('[data-col="4"]').value || '';
+                const toplam = row.querySelector('[data-col="5"]').value || '';
+                const kdvliToplam = row.querySelector('[data-col="6"]').value || '';
+                
+                // Sadece dolu satırları ekle
+                if (tarih || urun || tepsi || kg || fiyat) {
+                    const tr = document.createElement('tr');
+                    
+                    [tarih, urun, tepsi, kg, fiyat, toplam, kdvliToplam].forEach(cellText => {
+                        const td = document.createElement('td');
+                        td.textContent = cellText;
+                        td.style.border = '1px solid #000';
+                        td.style.padding = '4px 6px';
+                        tr.appendChild(td);
+                    });
+                    
+                    tbody.appendChild(tr);
+                }
+            });
+            
+            gidenTable.appendChild(tbody);
+            
+
+            
+            // Tabloyu yazdırma bölümüne ekle
+            printSection.appendChild(gidenTable);
+            
+            // Sayfaya ekle
+            document.body.appendChild(printSection);
+            
+            // Yazdır
+            window.print();
+            
+            // Yazdırma bölümünü ve CSS'i temizle
+            setTimeout(() => {
+                document.body.removeChild(printSection);
+                document.head.removeChild(printStyle);
+            }, 1000);
+        }
+
+
+
+        // Müşteri sütunu ekle
+        function addCustomerColumn() {
+            const customerName = prompt('Müşteri adını girin:');
+            if (!customerName) return;
+            
+            // Mevcut satırlara yeni müşteri hücresi ekle
+            const rows = document.querySelectorAll('#giden-tbody tr');
+            rows.forEach(row => {
+                const newCell = document.createElement('td');
+                const newInput = document.createElement('input');
+                newInput.type = 'text';
+                newInput.placeholder = 'Müşteri adı';
+                newInput.className = 'customer-input';
+                newInput.setAttribute('data-col', '2'); // Müşteri sütunu
+                newInput.setAttribute('data-customer', customerName);
+                
+                newInput.addEventListener('input', function() {
+                    // Müşteri adı değiştiğinde gerekli işlemleri yap
+                    calculateGidenRow(this);
+                });
+                
+                newCell.appendChild(newInput);
+                
+                // Müşteri sütununu ürün adı sütunundan sonra ekle
+                const urunCell = row.querySelector('[data-col="1"]').closest('td');
+                urunCell.parentNode.insertBefore(newCell, urunCell.nextSibling);
+                
+                // Diğer sütunların data-col değerlerini güncelle
+                const tepsiCell = row.querySelector('[data-col="3"]');
+                if (tepsiCell) tepsiCell.setAttribute('data-col', '4');
+                const kgCell = row.querySelector('[data-col="4"]');
+                if (kgCell) kgCell.setAttribute('data-col', '5');
+                const fiyatCell = row.querySelector('[data-col="5"]');
+                if (fiyatCell) fiyatCell.setAttribute('data-col', '6');
+                const toplamCell = row.querySelector('[data-col="6"]');
+                if (toplamCell) toplamCell.setAttribute('data-col', '7');
+                const kdvCell = row.querySelector('[data-col="7"]');
+                if (kdvCell) kdvCell.setAttribute('data-col', '8');
+            });
+            
+            // Yeni satırlar için müşteri sütunu ekle
+            window.customerColumns = window.customerColumns || [];
+            window.customerColumns.push(customerName);
+        }
+
+        // Müşteri sütununu kaldır
+        function removeCustomerColumn() {
+            if (confirm('Müşteri sütununu kaldırmak istediğinizden emin misiniz?')) {
+                // Mevcut satırlardan müşteri sütununu kaldır
+                const rows = document.querySelectorAll('#giden-tbody tr');
+                rows.forEach(row => {
+                    const customerCell = row.querySelector('[data-col="2"]');
+                    if (customerCell) {
+                        customerCell.remove();
+                        
+                        // Diğer sütunların data-col değerlerini güncelle
+                        const tepsiCell = row.querySelector('[data-col="4"]');
+                        if (tepsiCell) tepsiCell.setAttribute('data-col', '3');
+                        const kgCell = row.querySelector('[data-col="5"]');
+                        if (kgCell) kgCell.setAttribute('data-col', '4');
+                        const fiyatCell = row.querySelector('[data-col="6"]');
+                        if (kgCell) fiyatCell.setAttribute('data-col', '5');
+                        const toplamCell = row.querySelector('[data-col="7"]');
+                        if (toplamCell) toplamCell.setAttribute('data-col', '6');
+                        const kdvCell = row.querySelector('[data-col="8"]');
+                        if (kdvCell) kdvCell.setAttribute('data-col', '7');
+                    }
+                });
+                
+                // Tablo başlığından müşteri sütununu kaldır
+                const headerRow = document.querySelector('#giden-table thead tr');
+                const customerHeader = headerRow.querySelector('th:nth-child(3)');
+                if (customerHeader) {
+                    customerHeader.remove();
+                }
+                
+                // Tablo footer'ından müşteri sütununu kaldır
+                const footerRow = document.querySelector('#giden-table tfoot tr');
+                const footerCell = footerRow.querySelector('td:first-child');
+                if (footerCell) {
+                    footerCell.setAttribute('colspan', '2');
+                }
+                
+                // Global müşteri sütunları listesini güncelle
+                if (window.customerColumns && window.customerColumns.length > 0) {
+                    window.customerColumns.pop();
+                }
+                
+                // Hesaplamaları güncelle
+                calculateGidenTotals();
+            }
+        }
+
+        // Müşteri ara
+        function searchCustomer() {
+            const searchTerm = prompt('Aranacak müşteri adını girin:');
+            if (!searchTerm) return;
+            
+            const rows = document.querySelectorAll('#giden-tbody tr');
+            let found = false;
+            
+            rows.forEach((row, index) => {
+                const customerInput = row.querySelector('[data-col="2"]');
+                if (customerInput && customerInput.value.toLowerCase().includes(searchTerm.toLowerCase())) {
+                    // Bulunan satırı vurgula
+                    row.style.backgroundColor = '#e8f5e8';
+                    row.style.border = '2px solid #4CAF50';
+                    found = true;
+                    
+                    // Satırı görünür hale getir
+                    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    
+                    // 3 saniye sonra vurgulamayı kaldır
+                    setTimeout(() => {
+                        row.style.backgroundColor = '';
+                        row.style.border = '';
+                    }, 3000);
+                }
+            });
+            
+            if (!found) {
+                alert(`"${searchTerm}" adında müşteri bulunamadı.`);
+            }
+        }
+
+        
+
+
+
+
+
+                // Veri kaydetme fonksiyonu
+        function saveFisData() {
+            try {
+                // Müşteri ID kontrolü
+                const selectedCustomerId = localStorage.getItem('selectedCustomerId');
+                if (!selectedCustomerId) {
+                    console.error('❌ Müşteri ID bulunamadı! Veri kaydedilemedi.');
+                    return;
+                }
+
+                const fisData = {
+                    gidenData: [],
+                    gelenData: [],
+                    lastSaved: new Date().toISOString(),
+                    customerId: selectedCustomerId // Müşteri ID'sini ekle
+                };
+
+                console.log(`=== VERİ KAYDEDİLİYOR - Müşteri ID: ${selectedCustomerId} ===`);
+
+                // Giden tablosundaki verileri topla
+                document.querySelectorAll('#giden-tbody tr').forEach((row, index) => {
+                    const rowData = {
+                        tarih: row.querySelector('[data-col="0"]').value || '',
+                        urun: row.querySelector('[data-col="1"]').value || '',
+                        tepsiAdet: row.querySelector('[data-col="2"]').value || '',
+                        kgAgirlik: row.querySelector('[data-col="3"]').value || '',
+                        kgFiyat: row.querySelector('[data-col="4"]').value || '',
+                        toplam: row.querySelector('[data-col="5"]').value || '',
+                        kdvliToplam: row.querySelector('[data-col="6"]').value || '',
+                        kdvDurum: row.querySelector('.kdv-siz-btn') ? row.querySelector('.kdv-siz-btn').textContent : 'KDV Siz'
+                    };
+                    
+                    // Sadece dolu satırları kaydet
+                    if (rowData.tarih || rowData.urun || rowData.tepsiAdet || rowData.kgAgirlik || rowData.kgFiyat) {
+                        fisData.gidenData.push(rowData);
+                        console.log(`Giden satır ${index + 1} kaydedildi:`, rowData);
+                    }
+                });
+
+                // Gelen tablosundaki verileri topla
+                document.querySelectorAll('#gelen-tbody tr').forEach((row, index) => {
+                    const rowData = {
+                        tarih: row.querySelector('[data-col="0"]').value || '',
+                        tepsiSayisi: row.querySelector('[data-col="1"]').value || '',
+                        firmaOdeme: row.querySelector('[data-col="2"]').value || ''
+                    };
+                    
+                    // Sadece dolu satırları kaydet
+                    if (rowData.tarih || rowData.tepsiSayisi || rowData.firmaOdeme) {
+                        fisData.gelenData.push(rowData);
+                        console.log(`Gelen satır ${index + 1} kaydedildi:`, rowData);
+                    }
+                });
+
+                // Müşteri bazlı localStorage anahtarı kullan
+                const storageKey = `fis-takip-data-${selectedCustomerId}`;
+                localStorage.setItem(storageKey, JSON.stringify(fisData));
+                console.log(`✅ Fiş takip verileri kaydedildi - Müşteri ID: ${selectedCustomerId}`);
+                console.log('Kaydedilen veri:', fisData);
+                
+                // Otomatik kaydetmede mesaj gösterme (sadece console'da log)
+                // showSaveMessage('Veriler başarıyla kaydedildi!');
+                
+            } catch (error) {
+                console.error('Veri kaydedilirken hata oluştu:', error);
+                showSaveMessage('Veri kaydedilirken hata oluştu!', 'error');
+            }
+        }
+
+        // Veri yükleme fonksiyonu
+        function loadFisData() {
+            try {
+                // Müşteri ID kontrolü
+                const selectedCustomerId = localStorage.getItem('selectedCustomerId');
+                if (!selectedCustomerId) {
+                    console.log('❌ Müşteri ID bulunamadı! Veri yüklenemedi.');
+                    return;
+                }
+
+                // Müşteri bazlı localStorage anahtarı kullan
+                const storageKey = `fis-takip-data-${selectedCustomerId}`;
+                const savedData = localStorage.getItem(storageKey);
+                
+                if (!savedData) {
+                    console.log(`Müşteri ID: ${selectedCustomerId} için kaydedilmiş veri bulunamadı`);
+                    return;
+                }
+
+                const fisData = JSON.parse(savedData);
+                console.log(`=== VERİ YÜKLENİYOR - Müşteri ID: ${selectedCustomerId} ===`);
+                console.log('Kaydedilmiş veriler yüklendi:', fisData);
+
+                // Giden tablosundaki verileri yükle
+                if (fisData.gidenData && fisData.gidenData.length > 0) {
+                    fisData.gidenData.forEach((rowData, index) => {
+                        // Eğer yeterli satır yoksa yeni satır ekle
+                        while (index >= document.querySelectorAll('#giden-tbody tr').length) {
+                            addGidenRow();
+                        }
+                        
+                        const row = document.querySelectorAll('#giden-tbody tr')[index];
+                        if (row) {
+                            row.querySelector('[data-col="0"]').value = rowData.tarih;
+                            row.querySelector('[data-col="1"]').value = rowData.urun;
+                            row.querySelector('[data-col="2"]').value = rowData.tepsiAdet;
+                            row.querySelector('[data-col="3"]').value = rowData.kgAgirlik;
+                            row.querySelector('[data-col="4"]').value = rowData.kgFiyat;
+                            row.querySelector('[data-col="5"]').value = rowData.toplam;
+                            row.querySelector('[data-col="6"]').value = rowData.kdvliToplam;
+                            
+                            // KDV durumunu ayarla
+                            const kdvBtn = row.querySelector('.kdv-siz-btn');
+                            if (kdvBtn && rowData.kdvDurum) {
+                                if (rowData.kdvDurum === 'KDV Dahil') {
+                                    kdvBtn.textContent = 'KDV Dahil';
+                                    kdvBtn.style.background = 'linear-gradient(135deg, #28a745, #20c997)';
+                                } else {
+                                    kdvBtn.textContent = 'KDV Siz';
+                                    kdvBtn.style.background = 'linear-gradient(135deg, #6c757d, #495057)';
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // Gelen tablosundaki verileri yükle
+                if (fisData.gelenData && fisData.gelenData.length > 0) {
+                    fisData.gelenData.forEach((rowData, index) => {
+                        // Eğer yeterli satır yoksa yeni satır ekle
+                        while (index >= document.querySelectorAll('#gelen-tbody tr').length) {
+                            addGelenRow();
+                        }
+                        
+                        const row = document.querySelectorAll('#gelen-tbody tr')[index];
+                        if (row) {
+                            row.querySelector('[data-col="0"]').value = rowData.tarih;
+                            row.querySelector('[data-col="1"]').value = rowData.tepsiSayisi;
+                            row.querySelector('[data-col="2"]').value = rowData.firmaOdeme;
+                        }
+                    });
+                }
+
+                // Hesaplamaları güncelle
+                calculateGidenTotals();
+                calculateGelenTotals();
+                
+                // Bugün butonlarını kontrol et
+                document.querySelectorAll('.today-btn').forEach(btn => {
+                    checkTodayButton(btn);
+                });
+
+                console.log(`✅ Veriler başarıyla yüklendi - Müşteri ID: ${selectedCustomerId}`);
+                // Sadece ilk yüklemede mesaj göster
+                if (!window.dataLoadedBefore) {
+                    showSaveMessage('Kaydedilmiş veriler yüklendi!', 'success');
+                    window.dataLoadedBefore = true;
+                }
+                
+            } catch (error) {
+                console.error('Veri yüklenirken hata oluştu:', error);
+                showSaveMessage('Veri yüklenirken hata oluştu!', 'error');
+            }
+        }
+
+        // Kayıt mesajı gösterme
+        function showSaveMessage(message, type = 'success') {
+            // Eski mesajı kaldır
+            const existingMessage = document.querySelector('.save-message');
+            if (existingMessage) {
+                existingMessage.remove();
+            }
+
+            // Yeni mesaj oluştur
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `save-message ${type}`;
+            messageDiv.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                padding: 15px 25px;
+                border-radius: 10px;
+                color: white;
+                font-weight: 600;
+                z-index: 10000;
+                animation: slideInRight 0.5s ease;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            `;
+
+            if (type === 'success') {
+                messageDiv.style.background = 'linear-gradient(135deg, #28a745, #20c997)';
+            } else {
+                messageDiv.style.background = 'linear-gradient(135deg, #dc3545, #c82333)';
+            }
+
+            messageDiv.textContent = message;
+            document.body.appendChild(messageDiv);
+
+            // 3 saniye sonra mesajı kaldır
+            setTimeout(() => {
+                if (messageDiv.parentNode) {
+                    messageDiv.style.animation = 'slideOutRight 0.5s ease';
+                    setTimeout(() => {
+                        if (messageDiv.parentNode) {
+                            messageDiv.remove();
+                        }
+                    }, 500);
+                }
+            }, 3000);
+        }
+
+        // CSS animasyonları ekle
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOutRight {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Sayfa yüklendiğinde tabloları oluştur
+        window.onload = function() {
+            console.log('=== SAYFA YÜKLENDİ ===');
+            
+            // Müşteri bilgisini kontrol et ve göster
+            checkAndDisplayCustomerInfo();
+            
+            // Tablolara ID ekle
+            const gidenSection = document.querySelector('.giden-title').closest('.section');
+            const gelenSection = document.querySelector('.gelen-title').closest('.section');
+            
+            if (gidenSection) {
+                const gidenTable = gidenSection.querySelector('table');
+                if (gidenTable) {
+                    console.log('Giden tablosu bulundu:', gidenTable.id);
+                } else {
+                    console.error('Giden tablosu bulunamadı!');
+                }
+            } else {
+                console.error('Giden section bulunamadı!');
+            }
+            
+            if (gelenSection) {
+                const gelenTable = gelenSection.querySelector('table');
+                if (gelenTable) {
+                    console.log('Gelen tablosu bulundu:', gelenTable.id);
+                } else {
+                    console.error('Gelen section bulunamadı!');
+                }
+            } else {
+                console.error('Gelen section bulunamadı!');
+            }
+            
+            console.log('Tablolara ID eklendi');
+            
+            // 30 satır oluştur
+            console.log('Giden satırları oluşturuluyor...');
+            createGidenRows();
+            
+            console.log('Gelen satırları oluşturuluyor...');
+            createGelenRows();
+            
+            console.log('Tüm satırlar oluşturuldu ve event listener\'lar eklendi');
+            
+            // Tepsi verilerini localStorage'dan yükle
+            loadTepsiData();
+            
+            // Kaydedilmiş fiş verilerini yükle
+            loadFisData();
+            
+            // ALACAK verisini localStorage'dan yükle ve güncelle
+            loadAlacakFromLocalStorage();
+            
+            // Sayfa kapatılmadan önce verileri kaydet
+            window.addEventListener('beforeunload', function() {
+                saveFisData();
+            });
+            
+            // Her 3 saniyede bir otomatik kaydet
+            setInterval(saveFisData, 3000);
+        };
+    </script>
+
+
+</body>
+</html>
+
+
